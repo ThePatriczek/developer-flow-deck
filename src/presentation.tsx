@@ -145,6 +145,43 @@ const topics: Topic[] = [
     ],
   },
   {
+    title: 'Integrační analýza',
+    phase: 3,
+    what: 'Backend testy proti reálné databázi přes HTTP, s nahráním každého SQL dotazu a jeho plánu.',
+    impact: 'N+1, chybějící index a zápis při čtení se chytí v testech, ne v produkci.',
+    claim: 'Reálná databáze, reálné SQL, měřené dotazy.',
+    benefitTitle: 'K čemu je',
+    benefits: [
+      <>Testcontainers místo <strong>mocků persistence</strong></>,
+      <>Mockují se jen <strong>cizí systémy</strong></>,
+      <>Každý controller má <strong>IT přes HTTP</strong></>,
+      <>Každý dotaz z IT projde <strong>EXPLAIN</strong></>,
+    ],
+    notes:
+      'AbstractIntegrationTest: Postgres, S3, Redis přes Testcontainers. Reuse klíč = hash worktree slotu + otisk Liquibase changelogů, změna migrace vynutí čerstvou DB. SQL recorder zaznamená všechny dotazy per request a jejich plány.',
+    slides: () => [
+      <DiagramSlide
+        key="integration-diagram"
+        title="Dotazy pod dohledem"
+        definition={integrationFlow}
+        caption={<>Rozpočet dotazů hlídá <strong>N+1</strong>, plán dotazu <strong>chybějící index</strong>.</>}
+        notes="Anotace MaxQueries na testu určuje rozpočet. SQL recorder je jOOQ ExecuteListener: zaznamená každý dotaz, jeho volajícího, modul a transakci, a SELECT, UPDATE a DELETE pustí přes EXPLAIN. Databáze je reálný Postgres v Testcontainers."
+      />,
+      <BulletSlide
+        key="integration-sql-rules"
+        title="Pravidla nad nahraným SQL"
+        bullets={[
+          <>Seq Scan na filtrovaném dotazu = <strong>chybí index</strong></>,
+          <>Pole pod seznamem: <strong>N+1 má limit</strong></>,
+          <>GET a GraphQL query <strong>nesmí zapisovat</strong></>,
+          <>Žádné HTTP volání <strong>uvnitř transakce</strong></>,
+          <>Zápis do <strong>jednoho modulu</strong>, krátké transakce</>,
+        ]}
+        notes="SqlRulesCheck běží nad záznamem celé integrační sady. Sequential scany jsou v testovací DB vypnuté, takže Seq Scan v plánu znamená, že index opravdu chybí. Každé pravidlo má vlastní test nad fixture záznamem."
+      />,
+    ],
+  },
+  {
     title: 'Testy, které umí selhat',
     phase: 4,
     what: 'Mutační testy: nástroj záměrně rozbije změněný kód a test musí spadnout.',
@@ -181,43 +218,6 @@ const topics: Topic[] = [
         }}
         caption={<>Žádný procentní práh. Každý přeživší mutant má <strong>jméno</strong>.</>}
         notes="Chybějící nebo neúplný report nesmí projít potichu. Pitest běží v pre-push paralelně s unit a integračními testy."
-      />,
-    ],
-  },
-  {
-    title: 'Integrační analýza',
-    phase: 3,
-    what: 'Backend testy proti reálné databázi přes HTTP, s nahráním každého SQL dotazu a jeho plánu.',
-    impact: 'N+1, chybějící index a zápis při čtení se chytí v testech, ne v produkci.',
-    claim: 'Reálná databáze, reálné SQL, měřené dotazy.',
-    benefitTitle: 'K čemu je',
-    benefits: [
-      <>Testcontainers místo <strong>mocků persistence</strong></>,
-      <>Mockují se jen <strong>cizí systémy</strong></>,
-      <>Každý controller má <strong>IT přes HTTP</strong></>,
-      <>Každý dotaz z IT projde <strong>EXPLAIN</strong></>,
-    ],
-    notes:
-      'AbstractIntegrationTest: Postgres, S3, Redis přes Testcontainers. Reuse klíč = hash worktree slotu + otisk Liquibase changelogů, změna migrace vynutí čerstvou DB. SQL recorder zaznamená všechny dotazy per request a jejich plány.',
-    slides: () => [
-      <DiagramSlide
-        key="integration-diagram"
-        title="Dotazy pod dohledem"
-        definition={integrationFlow}
-        caption={<>Rozpočet dotazů hlídá <strong>N+1</strong>, plán dotazu <strong>chybějící index</strong>.</>}
-        notes="Anotace MaxQueries na testu určuje rozpočet. SQL recorder je jOOQ ExecuteListener: zaznamená každý dotaz, jeho volajícího, modul a transakci, a SELECT, UPDATE a DELETE pustí přes EXPLAIN. Databáze je reálný Postgres v Testcontainers."
-      />,
-      <BulletSlide
-        key="integration-sql-rules"
-        title="Pravidla nad nahraným SQL"
-        bullets={[
-          <>Seq Scan na filtrovaném dotazu = <strong>chybí index</strong></>,
-          <>Pole pod seznamem: <strong>N+1 má limit</strong></>,
-          <>GET a GraphQL query <strong>nesmí zapisovat</strong></>,
-          <>Žádné HTTP volání <strong>uvnitř transakce</strong></>,
-          <>Zápis do <strong>jednoho modulu</strong>, krátké transakce</>,
-        ]}
-        notes="SqlRulesCheck běží nad záznamem celé integrační sady. Sequential scany jsou v testovací DB vypnuté, takže Seq Scan v plánu znamená, že index opravdu chybí. Každé pravidlo má vlastní test nad fixture záznamem."
       />,
     ],
   },
