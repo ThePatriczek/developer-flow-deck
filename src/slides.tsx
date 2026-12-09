@@ -3,16 +3,14 @@ import { MermaidDiagram } from './mermaid-diagram'
 import type { CSSProperties, ReactNode } from 'react'
 
 type TitleSlideProps = {
-  kicker: string
   title: ReactNode
   tagline: string
   notes?: string
 }
 
-export function TitleSlide({ kicker, title, tagline, notes }: TitleSlideProps) {
+export function TitleSlide({ title, tagline, notes }: TitleSlideProps) {
   return (
     <Slide className="slide-center title-slide" notes={notes}>
-      <p className="kicker">{kicker}</p>
       <h1>{title}</h1>
       <p className="tagline">{tagline}</p>
     </Slide>
