@@ -1,9 +1,0 @@
-Angles (one fresh agent each, budgeted brief):
-
-Opponent      should it be built at all, or later; what can be cut
-Variants      at least two, "do not build" included
-Research      how others solve it; what already exists here
-Technical     data, boundaries, contracts, migrations
-Risk          reach, data, coupling, detection → 🟢 🟠 🔴
-Paraphrase    retell the issue in your own words;
-              a retelling the author would not sign is a finding

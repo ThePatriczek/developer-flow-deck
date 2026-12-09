@@ -1,9 +1,0 @@
-const strongWords =
-  /transformativn|holistick|synergi|revolučn|bezproblémov/i
-
-export const signals = [
-  ['tecka', /·/, 'middle dot as a separator; use spacing'],
-  ['odrazka', /•/, 'bullet character in text; use a list'],
-  ['em-dash', /—/, 'em dash; rewrite the sentence'],
-  ['ai-slovnik', strongWords, 'AI vocabulary; say it plainly'],
-]

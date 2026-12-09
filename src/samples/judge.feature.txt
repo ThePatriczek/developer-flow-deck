@@ -1,8 +1,0 @@
-@ai-judge
-Scenario: Describe every page of a PDF with text, scans and a picture
-  Given I upload the PDF "mixed-content.pdf"
-  When I ask the assistant to describe every page
-  Then an AI judge should confirm the AI response covers:
-    | about  | expected                            |
-    | page 1 | a lease agreement                   |
-    | page 4 | a drawing of a house and an invoice |

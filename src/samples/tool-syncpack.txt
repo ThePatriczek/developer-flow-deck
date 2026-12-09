@@ -1,6 +1,0 @@
-// package.json
-"syncpack": "syncpack lint --dependency-types
-  prod,dev,overrides,resolutions,local"
-
-// renovate.json, renovate-config.test.ts
-// konfigurace Renovate má vlastní test

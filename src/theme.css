@@ -557,3 +557,65 @@ body,
 .tool-map td.tool-map-shared {
   text-align: center;
 }
+
+.compare-slide {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 120px;
+}
+
+.compare-slide h3 {
+  margin-bottom: 56px;
+  font-size: 64px;
+  text-align: center;
+}
+
+.compare-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  width: 1600px;
+}
+
+.compare-side {
+  padding: 40px 48px 24px;
+  border-top: 4px solid var(--green);
+  background: var(--grey-900);
+}
+
+.compare-stack {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--grey-300);
+}
+
+.compare-tool {
+  margin: 0 0 32px;
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.compare-side .bullets li {
+  margin-bottom: 20px;
+  font-size: 30px;
+}
+
+.compare-slide .code-caption {
+  margin-top: 44px;
+}
+
+.compare-side .bullets li {
+  padding-left: 42px;
+}
+
+.compare-side .bullets li::before {
+  width: 18px;
+  height: 18px;
+}
