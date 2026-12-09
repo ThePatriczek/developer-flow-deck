@@ -374,7 +374,7 @@ export function Presentation() {
         plugins={[RevealNotes]}
       >
         <TitleSlide
-          title={<>Developer<br />flow</>}
+          title={<>Developer<span className="title-accent">[flow]</span></>}
           tagline="Nevěřte agentům ani slovo..."
           notes="Představení: jak u nás vzniká kód s AI agenty a proč mu můžeme věřit."
         />
