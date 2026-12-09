@@ -1,6 +1,4 @@
-import { BulletSlide, CodeSlide, CompareSlide, ToolMapSlide } from './slides'
-import staticArchunit from './samples/static-archunit.java.txt?raw'
-import staticDepcruise from './samples/static-depcruise.js.txt?raw'
+import { BulletSlide, CompareSlide, ToolMapSlide } from './slides'
 
 export function staticAnalysisSlides() {
   return [
@@ -97,15 +95,29 @@ export function staticAnalysisSlides() {
       }}
       notes="dependency-cruiser: v jednom repu přes 30 pravidel včetně čisté domény. ArchUnit: přes 3000 řádků pravidel, zákazy Cacheable, JPA, System.out, Random, field injection."
     />,
-    <CodeSlide
+    <CompareSlide
       key="static-because"
       title="Hláška je instrukce"
-      samples={[
-        { label: 'JS / TS, dependency-cruiser', file: '.dependency-cruiser.cjs', language: 'javascript', code: staticDepcruise },
-        { label: 'Java, ArchUnit', file: 'architecture/ConventionsArchTest.java', language: 'java', code: staticArchunit, highlight: '2-10|12-15' },
-      ]}
-      caption={<><strong>comment</strong> a <strong>because()</strong> říkají agentovi, jak to opravit.</>}
-      notes="Tady je kód užitečný: pravidlo nese vysvětlení, které agent dostane přímo v hlášce. Výjimka z pravidla znamená špatnou architekturu, ne důvod pravidlo obejít."
+      left={{
+        stack: 'JS / TS',
+        tool: 'dependency-cruiser comment',
+        points: [
+          <>Každé pravidlo má <strong>comment</strong></>,
+          <>Říká, <strong>co použít místo toho</strong></>,
+          <>Agent ho dostane <strong>přímo v hlášce</strong></>,
+        ],
+      }}
+      right={{
+        stack: 'Java',
+        tool: 'ArchUnit because()',
+        points: [
+          <>Každé pravidlo má <strong>důvod</strong></>,
+          <>Popisuje <strong>správnou cestu</strong></>,
+          <>Výjimka = <strong>špatná architektura</strong></>,
+        ],
+      }}
+      caption={<>Agent neopravuje podle pocitu, ale podle <strong>textu pravidla</strong>.</>}
+      notes="Příklad: NO_OUTBOUND_CALLS_IN_TRANSACTIONS. Hláška vysvětlí, že transakce drží spojení, zatímco čeká na HTTP, S3 nebo sandbox, a že se má nejdřív volat cizí systém a pak zabalit jen zápisy do transakce."
     />,
     <CompareSlide
       key="static-modules"

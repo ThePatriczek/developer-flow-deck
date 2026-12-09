@@ -1,4 +1,5 @@
-import { Code, Slide } from '@revealjs/react'
+import { Slide } from '@revealjs/react'
+import { MermaidDiagram } from './mermaid-diagram'
 import type { CSSProperties, ReactNode } from 'react'
 
 type TitleSlideProps = {
@@ -56,43 +57,6 @@ export function BulletSlide({ title, bullets, notes }: BulletSlideProps) {
   )
 }
 
-export type CodeSample = {
-  label: string
-  file: string
-  language: string
-  code: string
-  highlight?: string
-}
-
-type CodeSlideProps = {
-  title: string
-  samples: CodeSample[]
-  caption?: ReactNode
-  notes?: string
-}
-
-export function CodeSlide({ title, samples, caption, notes }: CodeSlideProps) {
-  return (
-    <Slide className="code-slide" notes={notes}>
-      <h3>{title}</h3>
-      <div className={samples.length === 1 ? 'code-columns single' : 'code-columns'}>
-        {samples.map((sample) => (
-          <div className="code-panel" key={sample.file}>
-            <p className="mark">
-              <span className="lang">{sample.label}</span>
-              <span className="file">{sample.file}</span>
-            </p>
-            <Code language={sample.language} lineNumbers={sample.highlight ?? false}>
-              {sample.code}
-            </Code>
-          </div>
-        ))}
-      </div>
-      {caption ? <p className="code-caption">{caption}</p> : null}
-    </Slide>
-  )
-}
-
 export type LoopStep = {
   name: string
   what: string
@@ -116,25 +80,6 @@ export function LoopSlide({ title, steps, notes }: LoopSlideProps) {
             <span className="step-what">{step.what}</span>
           </div>
         ))}
-      </div>
-    </Slide>
-  )
-}
-
-type DocSlideProps = {
-  title: string
-  source: string
-  children: ReactNode
-  notes?: string
-}
-
-export function DocSlide({ title, source, children, notes }: DocSlideProps) {
-  return (
-    <Slide className="doc-slide" notes={notes}>
-      <h3>{title}</h3>
-      <div className="doc">
-        <p className="doc-source">{source}</p>
-        <div className="doc-body">{children}</div>
       </div>
     </Slide>
   )
@@ -247,6 +192,23 @@ export function CompareSlide({ title, left, right, caption, notes }: CompareSlid
           </div>
         ))}
       </div>
+      {caption ? <p className="code-caption">{caption}</p> : null}
+    </Slide>
+  )
+}
+
+type DiagramSlideProps = {
+  title: string
+  definition: string
+  caption?: ReactNode
+  notes?: string
+}
+
+export function DiagramSlide({ title, definition, caption, notes }: DiagramSlideProps) {
+  return (
+    <Slide className="diagram-slide" notes={notes}>
+      <h3>{title}</h3>
+      <MermaidDiagram definition={definition} />
       {caption ? <p className="code-caption">{caption}</p> : null}
     </Slide>
   )

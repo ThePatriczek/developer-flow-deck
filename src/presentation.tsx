@@ -1,17 +1,29 @@
 import { Deck, Slide } from '@revealjs/react'
-import RevealHighlight from 'reveal.js/plugin/highlight'
 import RevealNotes from 'reveal.js/plugin/notes'
 import type { ReactNode } from 'react'
-import { fitCodeBlocks } from './fit-code'
 import { practiceSlides } from './practice'
 import { staticAnalysisSlides, toolMapSlide } from './static-analysis'
-import { BulletSlide, CodeSlide, CompareSlide, LoopSlide, SectionSlide, TitleSlide } from './slides'
-import e2eFeature from './samples/e2e.feature.txt?raw'
-import e2eSteps from './samples/e2e-steps.ts.txt?raw'
-import integrationIt from './samples/integration-it.java.txt?raw'
-import integrationSql from './samples/integration-sql.java.txt?raw'
-import reviewFinding from './samples/review-finding.md.txt?raw'
-import reviewReply from './samples/review-reply.md.txt?raw'
+import { BulletSlide, CompareSlide, DiagramSlide, LoopSlide, SectionSlide, TitleSlide } from './slides'
+
+const integrationFlow = `sequenceDiagram
+    participant T as Integrační test
+    participant A as HTTP API
+    participant P as SQL proxy
+    participant D as Postgres v Testcontainers
+    T->>A: GraphQL request
+    A->>P: dotazy
+    P->>D: SQL
+    D-->>A: data
+    P-->>T: počet dotazů za request
+    Note over T: víc než MaxQueries = fail`
+
+const e2eFlow = `%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart LR
+    S[Scénář v Gherkinu] --> B[Běh s čerstvým uživatelem]
+    B --> T[Výsledek testu]
+    B --> E[Screenshoty a video do MR]
+    B --> D[Dokumentace]
+`
 
 type Topic = {
   title: ReactNode
@@ -165,14 +177,12 @@ const topics: Topic[] = [
     notes:
       'AbstractIntegrationTest: Postgres, S3, Redis přes Testcontainers. Reuse klíč = hash worktree slotu + otisk Liquibase changelogů, změna migrace vynutí čerstvou DB. SQL proxy zaznamená všechny dotazy per request.',
     slides: () => [
-      <CodeSlide
-        key="integration-code"
-        title="GraphQL IT a rozpočet dotazů"
-        samples={[
-          { label: 'Java', file: 'licence/api/AccessGraphQlControllerIT.java', language: 'java', code: integrationIt },
-          { label: 'Java', file: 'formula/FormulaReferenceTest.java', language: 'java', code: integrationSql, highlight: '1|11-13' },
-        ]}
+      <DiagramSlide
+        key="integration-diagram"
+        title="Rozpočet dotazů na request"
+        definition={integrationFlow}
         caption={<>Test spadne, když request pošle <strong>víc dotazů</strong>, než smí.</>}
+        notes="Anotace MaxQueries na testu určuje rozpočet. SQL proxy zaznamená všechny dotazy během requestu, N+1 se projeví jako překročený rozpočet. Databáze je reálný Postgres v Testcontainers."
       />,
     ],
   },
@@ -190,13 +200,10 @@ const topics: Topic[] = [
     notes:
       'playwright-bdd, kroky přes getByTestId, ze scénářů vzniká dokumentace. AI judge se strict JSON schema, verdikt per kritérium. Probe skripty přes Playwright MCP: ui-scan, layout, text-contrast; když si probe není jistý, vyžádá vizuální kontrolu.',
     slides: () => [
-      <CodeSlide
-        key="e2e-code"
-        title="Scénář je specifikace"
-        samples={[
-          { label: 'Gherkin', file: 'features/api-keys.feature', language: 'gherkin', code: e2eFeature },
-          { label: 'TypeScript', file: 'steps/api-keys.ts', language: 'typescript', code: e2eSteps },
-        ]}
+      <DiagramSlide
+        key="e2e-diagram"
+        title="Jeden scénář, tři výstupy"
+        definition={e2eFlow}
         caption={<>Stejný scénář je test, <strong>evidence</strong> i podklad <strong>dokumentace</strong>.</>}
       />,
     ],
@@ -210,7 +217,7 @@ const topics: Topic[] = [
       <>Na base <strong>musí selhat</strong>, na head projít</>,
       <>Každé MR má <strong>stejný tvar</strong></>,
       <>Lidé česky, <strong>agenti</strong> anglicky</>,
-      <>Výslovně, co <strong>ověřené není</strong></>,
+      <>Neověřené je <strong>napsané výslovně</strong></>,
     ],
     notes:
       'Šablony Feature, Bugfix, Optimization, Default. Bugfix jmenuje regresní test, optimalizace nese čísla před a po. Následuje reálné MR, zkrácené a anonymizované.',
@@ -230,14 +237,29 @@ const topics: Topic[] = [
     notes:
       'Lead orchestruje, nikdy sám nereviewuje. Reviewer si postaví model z issue a diffu dřív, než čte popis MR. Úhly: design, bezpečnost, testy, provoz, docs. Max. 6 nálezů. Stejná smyčka běží nad diskusí a issue: parafráze, varianty včetně nestavět, branch až na slovo člověka.',
     slides: () => [
-      <CodeSlide
-        key="review-code"
+      <CompareSlide
+        key="review-format"
         title="Nález a odpověď mají pevný tvar"
-        samples={[
-          { label: 'Markdown', file: 'mr-review-loop/comment-format.md', language: 'markdown', code: reviewFinding },
-          { label: 'Markdown', file: 'mr-review-loop/posting-format.md', language: 'markdown', code: reviewReply },
-        ]}
-        caption={<>„A guess is not a finding.“ Každý nález nese <strong>Evidence</strong> a <strong>Guard</strong>.</>}
+        left={{
+          stack: 'Reviewer',
+          tool: 'Nález',
+          points: [
+            <>Problém a <strong>kdy to rozbije</strong></>,
+            <>Evidence: <strong>řádek nebo padající test</strong></>,
+            <>Návrh opravy a <strong>guard</strong></>,
+          ],
+        }}
+        right={{
+          stack: 'Resolver',
+          tool: 'Odpověď',
+          points: [
+            <>✅ Opraveno, <strong>s guardem</strong></>,
+            <>↩️ Ponecháno, <strong>s důkazem</strong></>,
+            <>💬 Zodpovězeno, <strong>s odkazem</strong></>,
+          ],
+        }}
+        caption={<>„A guess is not a finding.“</>}
+        notes="Příklad nálezu: retry obaluje INSERT i HTTP volání, po timeoutu se řádek vloží dvakrát. Evidence je IT, který na headu padá. Guard je ArchUnit pravidlo NO_OUTBOUND_CALLS_IN_TRANSACTIONS."
       />,
       <BulletSlide
         key="review-guard"
@@ -297,9 +319,7 @@ export function Presentation() {
           transition: 'slide',
           backgroundTransition: 'fade',
         }}
-        plugins={[RevealHighlight, RevealNotes]}
-        onReady={(deck) => fitCodeBlocks(deck.getCurrentSlide())}
-        onSlideChange={(event) => fitCodeBlocks((event as unknown as { currentSlide: Element }).currentSlide)}
+        plugins={[RevealNotes]}
       >
         <TitleSlide
           kicker="Interní talk"
@@ -312,12 +332,12 @@ export function Presentation() {
           title="O čem to bude"
           bullets={[
             <>Kolečko od <strong>zadání po merge</strong></>,
-            <>Každý krok: <strong>gate a artefakt</strong></>,
             <>Analýza <strong>statická, sémantická, integrační</strong></>,
             <><strong>Evidence a oponentura</strong> místo důvěry</>,
             <>Vždy <strong>JS/TS a Java</strong> vedle sebe</>,
+            <>Žádný kód. <strong>Kdo ho dnes ještě čte?</strong></>,
           ]}
-          notes="Agenda. Každá kapitola: k čemu to je, pak nástroje pro JS/TS a Javu vedle sebe. Kód jen tam, kde řekne víc než text."
+          notes="Agenda. Každá kapitola: k čemu to je, pak nástroje pro JS/TS a Javu vedle sebe. Žádné code snippety: kód dnes čte agent, my čteme pravidla, diagramy a evidenci."
         />
 
         <LoopSlide
@@ -336,30 +356,16 @@ export function Presentation() {
           ]
         })}
 
-        <SectionSlide index={sectionIndex + 1} title="Shrnutí" claim="K čemu je celé kolečko dobré." />
-
-        <BulletSlide
-          title="Výměna AI providera"
-          bullets={[
-            <>Kvalita je v <strong>repu</strong>, ne v modelu</>,
-            <>Jeden <strong>AGENTS.md</strong>, parita testovaná</>,
-            <>Stejné hooky, <strong>stejné gates</strong></>,
-            <>Nový model projde <strong>stejným sítem</strong></>,
-            <>Provider je <strong>vyměnitelný</strong>, kolečko ne</>,
-          ]}
-          notes="AGENTS.md je symlink na CLAUDE.md, .agents na .claude, .codex/hooks.json na stejné hooky. Parita je testovaná. Když přijde lepší model, neměníme proces, jen motor."
-        />
-
         <BulletSlide
           title="Co tím získáme"
           bullets={[
             <><strong>Stabilita</strong>: do main jen přes vlak</>,
             <><strong>Predikovatelný výstup</strong>: stejný tvar MR</>,
-            <><strong>Škálování</strong>: review dělají agenti, rozhoduje člověk</>,
             <><strong>Důvěra</strong>: každé tvrzení má důkaz</>,
-            <><strong>Ratchet</strong>: dluh smí jen klesat</>,
+            <>Kvalita je v <strong>repu</strong>, ne v modelu</>,
+            <>AI provider je <strong>vyměnitelný</strong>, kolečko ne</>,
           ]}
-          notes="Závěr: agent je nedeterministický, ale kolečko kolem něj je deterministické. Proto je deterministický i výstup."
+          notes="Agent je nedeterministický, ale kolečko kolem něj je deterministické, proto je předvídatelný i výstup. AGENTS.md je symlink na CLAUDE.md, Codex i Claude mají stejné hooky a parita je testovaná. Když přijde lepší model, neměníme proces, jen motor."
         />
 
         {toolMapSlide()}

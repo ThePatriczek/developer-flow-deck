@@ -33,5 +33,5 @@ bun run preview
 - `src/static-analysis.tsx`: statická analýza, problematika po problematice, TypeScript a Java vedle sebe
 - `src/practice.tsx`: ukázky z reálných merge requestů
 - `src/slides.tsx`: typy slidů
-- `src/samples/`: ukázky kódu, načtené přes `?raw`
+- `src/mermaid-diagram.tsx`: diagramy v brand barvách
 - `public/evidence/`: screenshoty z reálných MR

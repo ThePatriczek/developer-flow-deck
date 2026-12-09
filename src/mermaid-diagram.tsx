@@ -23,6 +23,15 @@ export function MermaidDiagram({ definition }: MermaidDiagramProps) {
           lineColor: '#29df2c',
           textColor: '#dbdbdb',
           fontSize: '22px',
+          actorBkg: '#0d0e0f',
+          actorBorder: '#29df2c',
+          actorTextColor: '#ffffff',
+          actorLineColor: '#4a4a4a',
+          signalColor: '#29df2c',
+          signalTextColor: '#dbdbdb',
+          noteBkgColor: '#1b1d1f',
+          noteBorderColor: '#29df2c',
+          noteTextColor: '#ffffff',
         },
       })
       const { svg } = await mermaid.render(id, definition)
