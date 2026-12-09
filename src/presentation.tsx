@@ -360,7 +360,7 @@ export function Presentation() {
         />
 
         <LoopWheelSlide
-          title="Celé kolečko"
+          title="Developer flow"
           steps={loopSteps}
           feedback={loopFeedback}
           notes="Kolečko jde po směru hodinových ručiček od zadání po merge a merge otevírá další zadání. Dvě zpětné smyčky: fail v testech nebo analýze vrací práci do kódu a každý nález z oponentury se mění v nové pravidlo, takže další průchod je přísnější. Následující kapitoly jdou po tomhle kolečku."

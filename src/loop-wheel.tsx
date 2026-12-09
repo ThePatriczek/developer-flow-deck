@@ -94,8 +94,8 @@ export function LoopWheelSlide({ title, steps, feedback, notes }: LoopWheelSlide
       <h3>{title}</h3>
       <svg className="loop-wheel" viewBox="-850 -440 1700 880" role="img" aria-label={title}>
         <g className="wheel-center" style={delay(loopDone + 600)}>
-          <text className="wheel-center-title" x="0" y="44">
-            Developer flow
+          <text className="wheel-center-title" x="0" y="40">
+            každý průchod zpřísní další
           </text>
         </g>
         <circle className="wheel-pulse" r="9" style={delay(loopDone + 900)}>
