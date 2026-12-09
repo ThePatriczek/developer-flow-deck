@@ -374,7 +374,6 @@ export function Presentation() {
         plugins={[RevealNotes]}
       >
         <TitleSlide
-          kicker="Interní talk"
           title={<>Developer<br />flow</>}
           tagline="Nevěřte agentům ani slovo..."
           notes="Představení: jak u nás vzniká kód s AI agenty a proč mu můžeme věřit."
