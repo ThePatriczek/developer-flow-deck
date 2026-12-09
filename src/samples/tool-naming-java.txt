@@ -1,0 +1,19 @@
+static final List<String> VAGUE_SUFFIXES = List.of(
+        "Helper", "Util", "Manager", "Misc", "Common");
+
+@Test
+void shouldNotUseVagueSuffixes() {
+    noClasses()
+            .should(haveSimpleNameEndingWithAnyOf(VAGUE_SUFFIXES))
+            .because("a class is named after what it holds"
+                    + " or does, not after being a helper")
+            .check(PRODUCTION);
+}
+
+@Test
+void shouldKeepTheApiVersionOutOfClassNames() {
+    noClasses().that().resideInAPackage("..api..")
+            .should().haveSimpleNameContaining("V1")
+            .because("the API version belongs in the URL only")
+            .check(PRODUCTION);
+}

@@ -3,11 +3,10 @@
     "noBarrelFile": "error",
     "noReExportAll": "error"
   },
+  "suspicious": {
+    "noExplicitAny": "error"
+  },
   "style": {
-    "useFilenamingConvention": {
-      "level": "error",
-      "options": { "filenameCases": ["kebab-case"] }
-    },
     "noRestrictedImports": {
       "level": "error",
       "options": { "paths": {

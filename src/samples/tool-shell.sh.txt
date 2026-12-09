@@ -1,3 +1,6 @@
+SHELLCHECK_IMAGE="koalaman/shellcheck:stable"
+HADOLINT_IMAGE="hadolint/hadolint:latest"
+
 run_shellcheck() {
   if command -v shellcheck >/dev/null 2>&1; then
     (cd "$repo" && shellcheck -x -P build/lib "$@")
@@ -8,10 +11,5 @@ run_shellcheck() {
 }
 
 run_hadolint() {
-  local file="$1"
-  if command -v hadolint >/dev/null 2>&1; then
-    hadolint "$file"
-    return $?
-  fi
-  docker run --rm -i "$HADOLINT_IMAGE" hadolint - <"$file"
+  docker run --rm -i "$HADOLINT_IMAGE" hadolint - <"$1"
 }

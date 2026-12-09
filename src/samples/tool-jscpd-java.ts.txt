@@ -1,0 +1,15 @@
+type Scope = 'frontend' | 'java'
+
+function detectorArgs(scope: Scope) {
+  if (scope === 'frontend') return ['apps', 'packages']
+  const paths = readdirSync(repository)
+    .map((module) => join(repository, module, 'src/main/java'))
+    .filter(existsSync)
+  if (paths.length === 0) {
+    throw new Error('java duplication: no files to scan')
+  }
+  return [...paths, '--pattern', '**/*.java', '--format', 'java']
+}
+
+"lint:duplication": "bun run scripts/duplication-gate.ts frontend",
+"lint:java-duplication": "bun run scripts/duplication-gate.ts java"

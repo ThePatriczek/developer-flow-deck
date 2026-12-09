@@ -1,0 +1,9 @@
+SEVERITY_FILE="$GENERATOR_DIR/oasdiff-severity.txt"
+
+"$OASDIFF" breaking \
+  "$base_output/$file" "$head_document" \
+  --fail-on ERR \
+  --severity-levels "$severity_levels" || failed=1
+
+# oasdiff-severity.txt
+response-property-enum-value-added WARN

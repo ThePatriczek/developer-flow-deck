@@ -1,0 +1,12 @@
+"prebuild": "bun run --parallel
+  boundaries depcruise knip syncpack layers native-runtime
+  rules parity url-state separators grid-row-props
+  grid-cell-lines contrast-classes date-time-cell-span
+  segmented-cell-width form-field-targets type-scale
+  swallowed-errors silent-row-caps picker-option-caps
+  neighbour-prefetch detail-host-keys create-permissions
+  sql-escapes query-loops tenant-subqueries
+  per-row-visibility index-catalog query-plans-baseline
+  shared-owners headless-test-ids link-validity
+  origin-write-gates file-shape duplication
+  warnings architecture e2e:check && bun run check"
