@@ -3,7 +3,8 @@ import RevealNotes from 'reveal.js/plugin/notes'
 import type { ReactNode } from 'react'
 import { practiceSlides } from './practice'
 import { staticAnalysisSlides, toolMapSlide } from './static-analysis'
-import { BulletSlide, CompareSlide, DiagramSlide, LoopSlide, SectionSlide, TitleSlide } from './slides'
+import { LoopWheelSlide } from './loop-wheel'
+import { BulletSlide, CompareSlide, DiagramSlide, SectionSlide, TitleSlide } from './slides'
 
 const integrationFlow = `sequenceDiagram
     participant T as Integrační test
@@ -304,14 +305,19 @@ const topics: Topic[] = [
 ]
 
 const loopSteps = [
-  { name: 'Zadání', what: 'diskuse, issue, oponentura před kódem' },
-  { name: 'Pravidla', what: 'rules, skilly, scénář' },
-  { name: 'Kód', what: 'hook na každou editaci' },
-  { name: 'Analýza', what: 'statická, sémantická i integrační' },
-  { name: 'Testy', what: 'mutace, IT, E2E na změněných řádcích' },
-  { name: 'Evidence', what: 'scan, screenshoty, video, trace' },
-  { name: 'Oponentura', what: 'nezávislí revieweři, guard za nález' },
-  { name: 'Merge', what: 'gates a security review' },
+  { name: 'Zadání', tools: ['diskuse a parafráze', 'issue review loop', 'šablona issue'] },
+  { name: 'Pravidla', tools: ['CLAUDE.md = AGENTS.md', 'skilly, path rules', 'check-rules'] },
+  { name: 'Kód', tools: ['hook po každé editaci', 'Biome, GritQL, PMD', 'shellcheck, hadolint'] },
+  { name: 'Analýza', tools: ['depcruise, knip, jscpd', 'ArchUnit, Modulith', 'SpotBugs, EXPLAIN'] },
+  { name: 'Testy', tools: ['Stryker, pitest', 'Testcontainers IT', 'Playwright BDD, judge'] },
+  { name: 'Evidence', tools: ['ui-scan, kontrast', 'screenshoty, video', 'performance trace'] },
+  { name: 'Oponentura', tools: ['MR review loop', 'security review', 'guard za nález'] },
+  { name: 'Merge', tools: ['pre-commit, pre-push', 'push gates', 'šablona MR'] },
+]
+
+const loopFeedback = [
+  { from: 6, to: 1, label: 'nález = nový guard', labelOffset: { x: -40, y: -34 } },
+  { from: 4, to: 2, label: 'fail = zpět do kódu', labelOffset: { x: -105, y: -16 } },
 ]
 
 export function Presentation() {
@@ -353,10 +359,11 @@ export function Presentation() {
           notes="Agenda. Každá kapitola: k čemu to je, pak nástroje pro JS/TS a Javu vedle sebe. Žádné code snippety: kód dnes čte agent, my čteme pravidla, diagramy a evidenci."
         />
 
-        <LoopSlide
+        <LoopWheelSlide
           title="Celé kolečko"
           steps={loopSteps}
-          notes="Každý krok má svůj guardrail. Následujících 10 kapitol jde po tomhle kolečku zleva doprava."
+          feedback={loopFeedback}
+          notes="Kolečko jde po směru hodinových ručiček od zadání po merge a merge otevírá další zadání. Dvě zpětné smyčky: fail v testech nebo analýze vrací práci do kódu a každý nález z oponentury se mění v nové pravidlo, takže další průchod je přísnější. Následující kapitoly jdou po tomhle kolečku."
         />
 
         {topics.flatMap((topic) => {

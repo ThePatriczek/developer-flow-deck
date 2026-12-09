@@ -57,34 +57,6 @@ export function BulletSlide({ title, bullets, notes }: BulletSlideProps) {
   )
 }
 
-export type LoopStep = {
-  name: string
-  what: string
-}
-
-type LoopSlideProps = {
-  title: string
-  steps: LoopStep[]
-  notes?: string
-}
-
-export function LoopSlide({ title, steps, notes }: LoopSlideProps) {
-  return (
-    <Slide className="slide-center" notes={notes}>
-      <h3 style={{ fontSize: 60 }}>{title}</h3>
-      <div className="loop">
-        {steps.map((step, position) => (
-          <div className="loop-step" key={step.name} style={{ '--i': position } as CSSProperties}>
-            <span className="step-no">{String(position + 1).padStart(2, '0')}</span>
-            <span className="step-name">{step.name}</span>
-            <span className="step-what">{step.what}</span>
-          </div>
-        ))}
-      </div>
-    </Slide>
-  )
-}
-
 export type Shot = {
   label: string
   src: string
