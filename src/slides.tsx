@@ -19,23 +19,6 @@ export function TitleSlide({ kicker, title, tagline, notes }: TitleSlideProps) {
   )
 }
 
-type SectionSlideProps = {
-  index: number
-  title: ReactNode
-  claim?: string
-  notes?: string
-}
-
-export function SectionSlide({ index, title, claim, notes }: SectionSlideProps) {
-  return (
-    <Slide className="slide-center section-slide" notes={notes} transition="fade">
-      <p className="section-index">{String(index).padStart(2, '0')}</p>
-      <h2>{title}</h2>
-      {claim ? <p className="section-claim">{claim}</p> : null}
-    </Slide>
-  )
-}
-
 type BulletSlideProps = {
   title: string
   bullets: ReactNode[]
