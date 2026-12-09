@@ -95,7 +95,7 @@ const topics: Topic[] = [
         title="Analýza nad grafem volání"
         left={{
           stack: 'JS / TS',
-          tool: 'Babel AST gates',
+          tool: 'TypeScript AST gates',
           points: [
             <>DB volání <strong>ve smyčce</strong></>,
             <>Dotaz bez <strong>filtru na tenanta</strong></>,
@@ -111,7 +111,7 @@ const topics: Topic[] = [
             <>Fasáda, kterou <strong>nikdo nevolá</strong></>,
           ],
         }}
-        notes="query-loops, tenant-subqueries, per-row-visibility a swallowed-errors parsují AST přes Babel. DeadCodeArchTest počítá dosažitelnost z produkčních vstupních bodů, test nepočítá jako použití."
+        notes="query-loops, tenant-subqueries, per-row-visibility a swallowed-errors parsují kód přes TypeScript compiler API (ts.createSourceFile), Biome na vlastní skripty API nemá. DeadCodeArchTest počítá dosažitelnost z produkčních vstupních bodů, test nepočítá jako použití."
       />,
     ],
   },
