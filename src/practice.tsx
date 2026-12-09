@@ -134,16 +134,5 @@ export function practiceSlides() {
       }
       notes="Strojová část: anglicky, key-value. Guards jsou testy, které chybu chytí. Verification obsahuje konkrétní čísla: 127 mutantů zabito, 0 přežilo. A poctivě: co lokálně neběželo."
     />,
-    <EvidenceSlide
-      key="practice-autosave"
-      title="Evidence ke stejnému MR"
-      shots={[{ label: 'Hned po změně', src: './evidence/autosave.png', alt: 'Nastavení se uložilo samo' }]}
-      caption={
-        <>
-          Stav <strong>„Nastavení uloženo“</strong> zachycený až po dokončení uložení.
-        </>
-      }
-      notes="Screenshot se pořizuje až v ready checkpointu, nikdy v loading stavu."
-    />,
   ]
 }

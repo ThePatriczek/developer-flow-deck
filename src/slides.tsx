@@ -190,7 +190,7 @@ export function ToolMapSlide({ title, rows, notes }: ToolMapSlideProps) {
         <thead>
           <tr>
             <th>Oblast</th>
-            <th>TypeScript</th>
+            <th>JS / TS</th>
             <th>Java</th>
           </tr>
         </thead>
@@ -210,6 +210,44 @@ export function ToolMapSlide({ title, rows, notes }: ToolMapSlideProps) {
           ))}
         </tbody>
       </table>
+    </Slide>
+  )
+}
+
+export type CompareSide = {
+  stack: string
+  tool: string
+  points: ReactNode[]
+}
+
+type CompareSlideProps = {
+  title: string
+  left: CompareSide
+  right: CompareSide
+  caption?: ReactNode
+  notes?: string
+}
+
+export function CompareSlide({ title, left, right, caption, notes }: CompareSlideProps) {
+  return (
+    <Slide className="compare-slide" notes={notes}>
+      <h3>{title}</h3>
+      <div className="compare-columns">
+        {[left, right].map((side, column) => (
+          <div className="compare-side" key={side.stack}>
+            <p className="compare-stack">{side.stack}</p>
+            <p className="compare-tool">{side.tool}</p>
+            <ul className="bullets">
+              {side.points.map((point, position) => (
+                <li key={position} style={{ '--i': column * side.points.length + position } as CSSProperties}>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {caption ? <p className="code-caption">{caption}</p> : null}
     </Slide>
   )
 }
