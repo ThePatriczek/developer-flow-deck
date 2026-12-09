@@ -176,7 +176,7 @@ type PhaseSlideProps = {
   index: number
   title: string
   steps: string[]
-  active: number[]
+  active: number
   what: string
   impact: string
   notes?: string
@@ -192,7 +192,7 @@ export function PhaseSlide({ index, title, steps, active, what, impact, notes }:
   }
   return (
     <Slide className="phase-slide" notes={notes} transition="fade">
-      <svg className="phase-wheel" viewBox="-330 -300 660 600" role="img" aria-label={`Fáze: ${active.map((step) => steps[step]).join(', ')}`}>
+      <svg className="phase-wheel" viewBox="-330 -300 660 600" role="img" aria-label={`Fáze: ${steps[active]}`}>
         <circle className="phase-ring" r={MINI_RADIUS} />
         {steps.map((name, step) => {
           const center = at(step, MINI_RADIUS)
@@ -202,7 +202,7 @@ export function PhaseSlide({ index, title, steps, active, what, impact, notes }:
             side === 'middle'
               ? { x: center.x, y: center.y + Math.sign(Math.sin(angle)) * (MINI_NODE + 30) }
               : { x: center.x + (side === 'start' ? 1 : -1) * (MINI_NODE + 14), y: center.y }
-          const isActive = active.includes(step)
+          const isActive = active === step
           return (
             <g key={name} className={isActive ? 'phase-node active' : 'phase-node'}>
               <circle cx={center.x} cy={center.y} r={MINI_NODE} />
