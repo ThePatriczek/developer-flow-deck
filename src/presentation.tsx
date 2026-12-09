@@ -75,7 +75,7 @@ const topics: Topic[] = [
     title: 'Guardrails v agentovi',
     phase: 2,
     what: 'Hooky v agentovi, které se spustí po každé editaci, před pushem a před tím, než agent řekne hotovo.',
-    impact: 'Chyba se vrátí agentovi do pár sekund, ne až v CI. Kolečko se netočí naprázdno.',
+    impact: 'Chyba se vrátí agentovi do pár sekund, ne až v CI. Loop se netočí naprázdno.',
     claim: 'Hooky zastaví chybu ve chvíli, kdy vznikne.',
     benefitTitle: 'K čemu jsou',
     benefits: [
@@ -268,7 +268,7 @@ const topics: Topic[] = [
     title: 'Oponentura',
     phase: 6,
     what: 'Nezávislý reviewer s čistým kontextem, nad zadáním i nad hotovým diffem.',
-    impact: 'Každý nález se vrací do kolečka jako nové pravidlo. Další průchod je přísnější.',
+    impact: 'Každý nález se vrací do loopu jako nové pravidlo. Další průchod je přísnější.',
     claim: 'Autor nikdy nereviewuje sám sebe.',
     benefitTitle: 'K čemu je',
     benefits: [
@@ -322,7 +322,7 @@ const topics: Topic[] = [
     title: 'Gates',
     phase: 7,
     what: 'Pre-commit, pre-push a security review, které musí projít před merge.',
-    impact: 'Do main se dostane jen to, co prošlo celým kolečkem. Obejít to nejde.',
+    impact: 'Do main se dostane jen to, co prošlo celým loopem. Obejít to nejde.',
     claim: 'Gate se opraví, neobchází.',
     benefitTitle: 'K čemu jsou',
     benefits: [
@@ -376,14 +376,14 @@ export function Presentation() {
         <TitleSlide
           kicker="Interní talk"
           title={<>Developer<br />flow</>}
-          tagline="Kolečko, které nevěří nikomu. Ani agentovi."
+          tagline="Agentní loop, který nevěří nikomu. Ani agentovi."
           notes="Představení: jak u nás vzniká kód s AI agenty a proč mu můžeme věřit."
         />
 
         <BulletSlide
           title="O čem to bude"
           bullets={[
-            <>Kolečko od <strong>zadání po merge</strong></>,
+            <>Agentní loop od <strong>zadání po merge</strong></>,
             <>Analýza <strong>statická, sémantická, integrační</strong></>,
             <><strong>Evidence a oponentura</strong> místo důvěry</>,
             <>Vždy <strong>JS/TS a Java</strong> vedle sebe</>,
@@ -396,7 +396,7 @@ export function Presentation() {
           title="Developer flow"
           steps={loopSteps}
           feedback={loopFeedback}
-          notes="Kolečko jde po směru hodinových ručiček od zadání po merge a merge otevírá další zadání. Dvě zpětné smyčky: fail v testech nebo analýze vrací práci do kódu a každý nález z oponentury se mění v nové pravidlo, takže další průchod je přísnější. Následující kapitoly jdou po tomhle kolečku."
+          notes="Loop jde po směru hodinových ručiček od zadání po merge a merge otevírá další zadání. Dvě zpětné smyčky: fail v testech nebo analýze vrací práci do kódu a každý nález z oponentury se mění v nové pravidlo, takže další průchod je přísnější. Následující kapitoly jdou po tomhle loopu."
         />
 
         {topics.flatMap((topic) => {
@@ -425,9 +425,9 @@ export function Presentation() {
             <><strong>Predikovatelný výstup</strong>: stejný tvar MR</>,
             <><strong>Důvěra</strong>: každé tvrzení má důkaz</>,
             <>Kvalita je v <strong>repu</strong>, ne v modelu</>,
-            <>AI provider je <strong>vyměnitelný</strong>, kolečko ne</>,
+            <>AI provider je <strong>vyměnitelný</strong>, loop ne</>,
           ]}
-          notes="Agent je nedeterministický, ale kolečko kolem něj je deterministické, proto je předvídatelný i výstup. AGENTS.md je symlink na CLAUDE.md, Codex i Claude mají stejné hooky a parita je testovaná. Když přijde lepší model, neměníme proces, jen motor."
+          notes="Agent je nedeterministický, ale loop kolem něj je deterministický, proto je předvídatelný i výstup. AGENTS.md je symlink na CLAUDE.md, Codex i Claude mají stejné hooky a parita je testovaná. Když přijde lepší model, neměníme proces, jen motor."
         />
 
         {toolMapSlide()}

@@ -221,7 +221,7 @@ export function PhaseSlide({ index, title, steps, active, what, impact, notes }:
         <h2>{title}</h2>
         <p className="phase-label">Co to je</p>
         <p className="phase-body">{what}</p>
-        <p className="phase-label">Dopad na kolečko</p>
+        <p className="phase-label">Dopad na loop</p>
         <p className="phase-body">{impact}</p>
       </div>
     </Slide>
