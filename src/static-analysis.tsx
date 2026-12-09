@@ -23,7 +23,7 @@ export function staticAnalysisSlides() {
           <>Porušení = <strong>build spadne</strong></>,
         ],
       }}
-      notes="Biome: noBarrelFile, noExplicitAny, noRestrictedImports s hláškou, co použít místo Radix dialogu. PMD: strict sada pro hlavní aplikaci (CognitiveComplexity, inline FQN, dlouhé seznamy parametrů), failOnViolation v process-classes. Rust v jednom repu: clippy a rustfmt."
+      notes="Biome: noBarrelFile, noExplicitAny, noRestrictedImports s hláškou, co použít místo Radix dialogu. PMD: strict sada pro hlavní aplikaci (CognitiveComplexity, inline FQN, dlouhé seznamy parametrů), failOnViolation v process-classes."
     />,
     <CompareSlide
       key="static-custom"
@@ -34,7 +34,7 @@ export function staticAnalysisSlides() {
         points: [
           <>Design lint: nested card, <strong>glow, gradient</strong></>,
           <>Hlášení jen na <strong>změněných řádcích</strong></>,
-          <>~40 gates: <strong>SQL, tenanti, chyby</strong></>,
+          <>AST skripty: <strong>GraphQL hranice, test id</strong></>,
         ],
       }}
       right={{
@@ -47,7 +47,7 @@ export function staticAnalysisSlides() {
         ],
       }}
       caption={<>Opakovaná připomínka z review se mění v <strong>pravidlo</strong>.</>}
-      notes="GritQL pluginy v Biome: vnořené karty, glow stíny, gradient text, text pod 12 px, bounce animace. AST a SQL gates v prebuildu: query-loops, tenant-subqueries, sql-escapes, per-row-visibility, query-plans-baseline, swallowed-errors. Každý má fixture test. PMD XPath: například privátní boolean metoda, kterou všude negujeme."
+      notes="GritQL pluginy v Biome: vnořené karty, glow stíny, gradient text, text pod 12 px, bounce animace. AST skripty přes TypeScript compiler API v prebuildu: hranice GraphQL operací a vygenerovaných typů, route tree, url-state, headless test id, type scale. Každý má fixture test. PMD XPath: například privátní boolean metoda, kterou všude negujeme."
     />,
     <CompareSlide
       key="static-naming"
@@ -220,7 +220,7 @@ export function staticAnalysisSlides() {
         points: [
           <>Počty nálezů proti <strong>origin/main</strong></>,
           <>Víc = fail, méně = <strong>utáhnout</strong></>,
-          <>Varování, klony, <strong>N+1, plány dotazů</strong></>,
+          <>Varování, klony, <strong>design nálezy</strong></>,
         ],
       }}
       right={{
@@ -238,12 +238,12 @@ export function staticAnalysisSlides() {
       key="static-more"
       title="A dál"
       bullets={[
-        <>Kontrakty API: <strong>graphql-inspector, oasdiff</strong></>,
-        <>Závislosti a licence: <strong>syncpack, cargo-deny</strong></>,
+        <>Kontrakt s backendem: <strong>graphql-inspector</strong></>,
+        <>Verze závislostí: <strong>syncpack, Renovate</strong></>,
         <>Texty: <strong>detect-slop, humanizer vzory</strong></>,
         <>Skripty: <strong>shellcheck, hadolint</strong></>,
       ]}
-      notes="Kontrakty: diff schématu proti origin/main, breaking change je fail. syncpack drží jednu verzi knihovny napříč workspace, cargo-deny whitelist licencí a zakázané crates s důvodem. detect-slop zakazuje v UI textech prostřední tečku, odrážku, dlouhou pomlčku a AI slovník, skill na dokumentaci má vzory z humanizeru a české kalky. shellcheck a hadolint jako hook po editaci."
+      notes="graphql-inspector validuje GraphQL operace frontendu proti schématu z Java backendu a diff schématu proti origin/main hlásí breaking změny. syncpack drží jednu verzi knihovny napříč workspace. detect-slop zakazuje v UI textech prostřední tečku, odrážku, dlouhou pomlčku a AI slovník, skill na dokumentaci má vzory z humanizeru a české kalky. shellcheck a hadolint jako hook po editaci."
     />,
   ]
 }
@@ -254,8 +254,8 @@ export function toolMapSlide() {
       key="tool-map"
       title="Všechny nástroje"
       rows={[
-        { area: 'Lint a kvalita', typescript: 'Biome (Rust: clippy)', java: 'PMD' },
-        { area: 'Vlastní pravidla', typescript: 'GritQL, 40 AST a SQL gates', java: 'PMD XPath' },
+        { area: 'Lint a kvalita', typescript: 'Biome', java: 'PMD' },
+        { area: 'Vlastní pravidla', typescript: 'GritQL, TypeScript AST skripty', java: 'PMD XPath' },
         { area: 'Cesty a názvy', typescript: 'Biome, dependency-cruiser', java: 'ArchUnit NamingArchTest' },
         { area: 'Vrstvy', typescript: 'dependency-cruiser', java: 'ArchUnit' },
         { area: 'Moduly', typescript: 'turbo boundaries', java: 'Spring Modulith' },
@@ -263,9 +263,9 @@ export function toolMapSlide() {
         { area: 'Duplicity', typescript: 'jscpd', java: 'jscpd --format java' },
         { area: 'Bezpečnost', typescript: 'GritQL no-unchecked-link', java: 'SpotBugs + FindSecBugs' },
         { area: 'Mutační testy', typescript: 'Stryker', java: 'pitest' },
-        { area: 'Integrace a E2E', typescript: 'Playwright BDD, AI judge', java: 'Testcontainers, SQL proxy' },
-        { area: 'Kontrakty API', shared: 'graphql-inspector (GraphQL), oasdiff (OpenAPI)' },
-        { area: 'Závislosti', shared: 'syncpack, Renovate, cargo-deny (Rust)' },
+        { area: 'Integrace a E2E', typescript: 'Playwright BDD, AI judge', java: 'Testcontainers, SQL recorder, EXPLAIN' },
+        { area: 'Kontrakt API', shared: 'graphql-inspector: operace frontendu proti schématu backendu' },
+        { area: 'Závislosti', shared: 'syncpack, Renovate' },
         { area: 'Texty a skripty', shared: 'detect-slop, humanizer vzory, shellcheck, hadolint' },
       ]}
       notes="Celá sada na jednom místě. Všechno běží v hooku po editaci, v pre-push i v CI."

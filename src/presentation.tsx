@@ -8,14 +8,15 @@ import { BulletSlide, CompareSlide, DiagramSlide, LoopSlide, SectionSlide, Title
 const integrationFlow = `sequenceDiagram
     participant T as Integrační test
     participant A as HTTP API
-    participant P as SQL proxy
+    participant R as SQL recorder
     participant D as Postgres v Testcontainers
     T->>A: GraphQL request
-    A->>P: dotazy
-    P->>D: SQL
-    D-->>A: data
-    P-->>T: počet dotazů za request
-    Note over T: víc než MaxQueries = fail`
+    A->>R: dotazy
+    R->>D: SQL
+    R->>D: EXPLAIN
+    D-->>R: plán dotazu
+    R-->>T: počet dotazů a plány
+    Note over T,D: víc dotazů než rozpočet nebo Seq Scan = fail`
 
 const e2eFlow = `%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart LR
@@ -96,8 +97,8 @@ const topics: Topic[] = [
     claim: 'Rozumí tomu, co kód dělá, ne jen jak vypadá.',
     benefitTitle: 'K čemu je',
     benefits: [
-      <>N+1 i o <strong>jedno volání dál</strong></>,
-      <>Únik dat <strong>mezi tenanty</strong></>,
+      <>GraphQL operace, které <strong>schéma nezná</strong></>,
+      <>Hranice mezi <strong>features a balíčky</strong></>,
       <>Kód, který drží <strong>jen testy</strong></>,
       <>Opravuje se <strong>mazáním</strong>, ne ignorem</>,
     ],
@@ -107,11 +108,11 @@ const topics: Topic[] = [
         title="Analýza nad grafem volání"
         left={{
           stack: 'JS / TS',
-          tool: 'TypeScript AST gates',
+          tool: 'TypeScript compiler API',
           points: [
-            <>DB volání <strong>ve smyčce</strong></>,
-            <>Dotaz bez <strong>filtru na tenanta</strong></>,
-            <>Spolknutá <strong>chyba v catch</strong></>,
+            <>Operace jen přes <strong>vygenerované typy</strong></>,
+            <>Route tree a <strong>url-state</strong> sedí</>,
+            <>Pole v dotazu, které <strong>nikdo nečte</strong></>,
           ],
         }}
         right={{
@@ -123,7 +124,7 @@ const topics: Topic[] = [
             <>Fasáda, kterou <strong>nikdo nevolá</strong></>,
           ],
         }}
-        notes="query-loops, tenant-subqueries, per-row-visibility a swallowed-errors parsují kód přes TypeScript compiler API (ts.createSourceFile), Biome na vlastní skripty API nemá. DeadCodeArchTest počítá dosažitelnost z produkčních vstupních bodů, test nepočítá jako použití."
+        notes="Frontend skripty (check-graphql-boundaries, check-app-route-tree, check-changed-query-reads) čtou kód přes TypeScript compiler API, Biome na vlastní skripty API nemá. knip a dependency-cruiser pracují nad stejným grafem importů. DeadCodeArchTest počítá dosažitelnost z produkčních vstupních bodů, test nepočítá jako použití."
       />,
     ],
   },
@@ -172,17 +173,29 @@ const topics: Topic[] = [
       <>Testcontainers místo <strong>mocků persistence</strong></>,
       <>Mockují se jen <strong>cizí systémy</strong></>,
       <>Každý controller má <strong>IT přes HTTP</strong></>,
-      <>SQL proxy chytí <strong>N+1</strong> a únik dat</>,
+      <>Každý dotaz z IT projde <strong>EXPLAIN</strong></>,
     ],
     notes:
-      'AbstractIntegrationTest: Postgres, S3, Redis přes Testcontainers. Reuse klíč = hash worktree slotu + otisk Liquibase changelogů, změna migrace vynutí čerstvou DB. SQL proxy zaznamená všechny dotazy per request.',
+      'AbstractIntegrationTest: Postgres, S3, Redis přes Testcontainers. Reuse klíč = hash worktree slotu + otisk Liquibase changelogů, změna migrace vynutí čerstvou DB. SQL recorder zaznamená všechny dotazy per request a jejich plány.',
     slides: () => [
       <DiagramSlide
         key="integration-diagram"
-        title="Rozpočet dotazů na request"
+        title="Dotazy pod dohledem"
         definition={integrationFlow}
-        caption={<>Test spadne, když request pošle <strong>víc dotazů</strong>, než smí.</>}
-        notes="Anotace MaxQueries na testu určuje rozpočet. SQL proxy zaznamená všechny dotazy během requestu, N+1 se projeví jako překročený rozpočet. Databáze je reálný Postgres v Testcontainers."
+        caption={<>Rozpočet dotazů hlídá <strong>N+1</strong>, plán dotazu <strong>chybějící index</strong>.</>}
+        notes="Anotace MaxQueries na testu určuje rozpočet. SQL recorder je jOOQ ExecuteListener: zaznamená každý dotaz, jeho volajícího, modul a transakci, a SELECT, UPDATE a DELETE pustí přes EXPLAIN. Databáze je reálný Postgres v Testcontainers."
+      />,
+      <BulletSlide
+        key="integration-sql-rules"
+        title="Pravidla nad nahraným SQL"
+        bullets={[
+          <>Seq Scan na filtrovaném dotazu = <strong>chybí index</strong></>,
+          <>Pole pod seznamem: <strong>N+1 má limit</strong></>,
+          <>GET a GraphQL query <strong>nesmí zapisovat</strong></>,
+          <>Žádné HTTP volání <strong>uvnitř transakce</strong></>,
+          <>Zápis do <strong>jednoho modulu</strong>, krátké transakce</>,
+        ]}
+        notes="SqlRulesCheck běží nad záznamem celé integrační sady. Sequential scany jsou v testovací DB vypnuté, takže Seq Scan v plánu znamená, že index opravdu chybí. Každé pravidlo má vlastní test nad fixture záznamem."
       />,
     ],
   },
