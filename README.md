@@ -2,7 +2,7 @@
 
 Slide-show o našem agentním developer flow: pravidla a skilly, guardrails v agentovi, statická,
 sémantická a integrační analýza, mutační testy, E2E, Playwright session scanning, evidence,
-šablony MR, oponentura a merge train.
+šablony MR, oponentura a gates.
 
 Postaveno na [reveal.js](https://revealjs.com/react/) přes `@revealjs/react`, React a Vite.
 
