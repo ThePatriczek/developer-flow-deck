@@ -288,18 +288,18 @@ const topics: Topic[] = [
     ],
   },
   {
-    title: 'Gates a merge train',
-    claim: 'Max. 5 MR ve vlaku, merge na pinned SHA.',
+    title: 'Gates',
+    claim: 'Gate se opraví, neobchází.',
     benefitTitle: 'K čemu jsou',
     benefits: [
       <>Pre-commit: <strong>formát, Biome, lint instrukcí</strong></>,
       <>Pre-push: testy, mutace, <strong>PMD, gates paralelně</strong></>,
       <>Security review <strong>na každý push</strong></>,
-      <>Merge train jen se <strong>zeleným headem</strong></>,
+      <>Merge jen se <strong>zeleným headem</strong></>,
       <><strong>--no-verify</strong> neexistuje</>,
     ],
     notes:
-      'Push gates: backend compile + PMD, pak unit, IT a pitest paralelně, vedle frontend prebuild + Stryker, shell a hook testy. Merge train: max 5 MR, security review musí projít a všechna vlákna vyřešená. Cizí zelená pipeline není důkaz.',
+      'Push gates: backend compile + PMD, pak unit, IT a pitest paralelně, vedle frontend prebuild + Stryker, shell a hook testy. Merge až po security review a s vyřešenými vlákny. Cizí zelená pipeline není důkaz.',
   },
 ]
 
@@ -311,7 +311,7 @@ const loopSteps = [
   { name: 'Testy', what: 'mutace, IT, E2E na změněných řádcích' },
   { name: 'Evidence', what: 'scan, screenshoty, video, trace' },
   { name: 'Oponentura', what: 'nezávislí revieweři, guard za nález' },
-  { name: 'Merge', what: 'gates, security review, merge train' },
+  { name: 'Merge', what: 'gates a security review' },
 ]
 
 export function Presentation() {
@@ -372,7 +372,7 @@ export function Presentation() {
         <BulletSlide
           title="Co tím získáme"
           bullets={[
-            <><strong>Stabilita</strong>: do main jen přes vlak</>,
+            <><strong>Stabilita</strong>: do main jen přes gates</>,
             <><strong>Predikovatelný výstup</strong>: stejný tvar MR</>,
             <><strong>Důvěra</strong>: každé tvrzení má důkaz</>,
             <>Kvalita je v <strong>repu</strong>, ne v modelu</>,
