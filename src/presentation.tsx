@@ -376,7 +376,7 @@ export function Presentation() {
         <TitleSlide
           kicker="Interní talk"
           title={<>Developer<br />flow</>}
-          tagline="Agentní loop, který nevěří nikomu. Ani agentovi."
+          tagline="Nevěřte agentům ani slovo..."
           notes="Představení: jak u nás vzniká kód s AI agenty a proč mu můžeme věřit."
         />
 
