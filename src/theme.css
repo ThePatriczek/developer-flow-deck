@@ -553,3 +553,7 @@ body,
     animation: none;
   }
 }
+
+.tool-map td.tool-map-shared {
+  text-align: center;
+}
