@@ -1,0 +1,13 @@
+@Test
+void shouldNotSleepInTests() {
+    assertThat(sleepingTests)
+            .as("tests wait on a latch, a barrier or Awaitility,"
+                    + " never on a fixed sleep; SLEEPING_TESTS"
+                    + " lists today's offenders and may only"
+                    + " get shorter")
+            .isSubsetOf(SLEEPING_TESTS);
+
+    assertThat(SLEEPING_TESTS)
+            .as("remove classes that no longer sleep")
+            .isSubsetOf(sleepingTests);
+}

@@ -1,0 +1,60 @@
+.hljs {
+  color: #dbdbdb;
+  background: var(--grey-900);
+}
+
+.hljs-keyword,
+.hljs-built_in,
+.hljs-literal,
+.hljs-meta .hljs-keyword {
+  color: #29df2c;
+}
+
+.hljs-type,
+.hljs-title.class_,
+.hljs-title.function_,
+.hljs-title {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-template-tag,
+.hljs-template-variable {
+  color: #b6f5b7;
+}
+
+.hljs-number,
+.hljs-symbol {
+  color: #8cf08e;
+}
+
+.hljs-meta,
+.hljs-meta .hljs-string,
+.hljs-attr,
+.hljs-attribute,
+.hljs-property {
+  color: #a0a0a0;
+}
+
+.hljs-variable,
+.hljs-params {
+  color: #dbdbdb;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #9a9a9a;
+  font-style: italic;
+}
+
+.reveal .hljs.has-highlights tr:not(.highlight-line) {
+  opacity: 0.28;
+}
+
+.reveal .hljs-ln-numbers {
+  padding-right: 18px;
+  color: #4a4a4a;
+  text-align: right;
+}

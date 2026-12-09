@@ -1,0 +1,14 @@
+const LOOP_STATEMENTS = new Set([
+  'ForStatement', 'ForOfStatement', 'ForInStatement',
+  'WhileStatement', 'DoWhileStatement',
+])
+const ITERATING_METHODS = new Set(['map', 'flatMap', 'forEach', 'reduce'])
+const KYSELY_EXECUTORS = new Set([
+  'execute', 'executeTakeFirst', 'executeTakeFirstOrThrow',
+])
+const DATABASE_HANDLE = /^(?:prisma|tx|trx|db|database|client)$/i
+
+export const isScannedFile = (file: string): boolean =>
+  SCANNED_ROOT.test(file) &&
+  SCANNED_EXTENSION.test(file) &&
+  !EXCLUDED.test(file)

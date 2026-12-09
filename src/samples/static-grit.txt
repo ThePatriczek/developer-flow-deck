@@ -1,0 +1,15 @@
+`<Card $props>$children</Card>` as $outer where {
+  $children <: contains `<Card $inner>$_</Card>` as $nested,
+  register_diagnostic(
+    span=$nested,
+    message="A card nested in a card adds a frame without meaning.
+             Group the inner content with spacing, a divider or a heading.",
+    severity="warn"
+  )
+}
+
+`useIsFetching()` as $call where {
+  register_diagnostic(span=$call,
+    message="useIsFetching() without a filter re-renders the host
+             on every fetch in the app.", severity="error")
+}

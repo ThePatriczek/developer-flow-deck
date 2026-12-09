@@ -1,0 +1,18 @@
+"linter": { "rules": {
+  "performance": {
+    "noBarrelFile": "error",
+    "noReExportAll": "error"
+  },
+  "style": {
+    "useFilenamingConvention": {
+      "level": "error",
+      "options": { "filenameCases": ["kebab-case"] }
+    },
+    "noRestrictedImports": {
+      "level": "error",
+      "options": { "paths": {
+        "@radix-ui/react-dialog": "Use our dialog or sheet."
+      } }
+    }
+  }
+} }

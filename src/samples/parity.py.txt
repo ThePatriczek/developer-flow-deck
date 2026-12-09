@@ -1,0 +1,5 @@
+def test_agents_guide_is_the_claude_guide(self):
+    self.assertTrue((ROOT / "AGENTS.md").samefile(ROOT / "CLAUDE.md"))
+
+def test_agent_skills_are_the_claude_skills(self):
+    self.assertTrue((ROOT / ".agents").samefile(ROOT / ".claude"))

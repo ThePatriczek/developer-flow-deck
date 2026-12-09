@@ -1,0 +1,15 @@
+<rule name="BooleanMethodIsAlwaysInverted"
+      language="java"
+      class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+      message="Every call negates this private boolean method;
+               invert its meaning and name instead.">
+  <properties>
+    <property name="xpath"><value><![CDATA[
+//MethodDeclaration[@Visibility = 'private']
+                   [PrimitiveType[@Kind = 'boolean']]
+  [let $name := @Name return
+     every $call in //MethodCall[@MethodName = $name]
+     satisfies $call/parent::UnaryExpression[@Operator = '!']]
+    ]]></value></property>
+  </properties>
+</rule>

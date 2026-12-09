@@ -1,0 +1,14 @@
+if (style.opacity !== '1' || style.filter !== 'none' ||
+    style.mixBlendMode !== 'normal' ||
+    style.maskImage !== 'none' ||
+    style.backdropFilter !== 'none') {
+  return inspect('Compositing effects require visual inspection.')
+}
+
+const bold = Number(text.fontWeight) >= 700
+const required = size >= 24 || (bold && size >= 56 / 3) ? 3 : 4.5
+
+return {
+  status: ratio >= required ? 'pass' : 'below-threshold',
+  ratio, required, foreground, surface,
+}

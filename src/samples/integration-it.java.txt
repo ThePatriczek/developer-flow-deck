@@ -1,0 +1,16 @@
+class AccessGraphQlControllerIT extends AbstractIntegrationTest {
+
+    @Test
+    void shouldLockAgentModeWhenRequiredPartMissing() {
+        when(iamClient.getUserAccessibleParts(SECONDARY_USER_ID))
+                .thenReturn(Set.of());
+
+        authenticatedTester(SECONDARY_USER)
+                .documentName("me")
+                .operationName("agentModeAccess")
+                .execute()
+                .path("me.features.agent.access.locked")
+                .entity(Boolean.class)
+                .isEqualTo(true);
+    }
+}

@@ -1,0 +1,16 @@
+@Test
+void shouldNotKeepMethodsThatProductionNeverCalls() {
+    methods().that(areOwnedByHandWrittenCode())
+            .should(beCalledFromProduction())
+            .because("a method only the tests still reach is dead weight")
+            .check(PRODUCTION);
+}
+
+@Test
+void shouldConstructEveryVariantOfASealedType() {
+    classes().that(areVariantsOfSealedTypes())
+            .should(beConstructedFromProduction())
+            .because("a variant production never builds is a branch"
+                    + " every switch handles for nothing")
+            .check(PRODUCTION);
+}

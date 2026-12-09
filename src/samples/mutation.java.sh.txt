@@ -1,0 +1,10 @@
+./mvnw -pl app org.pitest:pitest-maven:mutationCoverage \
+  -DtargetClasses=com.example.billing.PriceCalculator \
+  -DtargetTests=com.example.billing.PriceCalculatorTest
+
+.githooks/pitest-summary.sh app/target/pit-reports/mutations.xml
+# SURVIVED NegateConditionals PriceCalculator.java:42
+#          [changed line]
+
+[ "$blocking" -eq 1 ] && fail "Mutation testing (pitest)" \
+  "Add the assertion that kills each [changed line] mutant."

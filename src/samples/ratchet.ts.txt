@@ -1,0 +1,14 @@
+export const collectWarningRegressions = (current, baseline) =>
+  Object.entries(current)
+    .filter(([rule, count]) => count > (baseline[rule] ?? 0))
+    .map(([rule, count]) => ({
+      rule,
+      baseline: baseline[rule] ?? 0,
+      current: count,
+    }))
+
+const stale = Object.entries(baseline)
+  .filter(([file, allowed]) => (counts[file] ?? 0) < allowed)
+  .map(([file, allowed]) => ({ file, allowed, kind: 'stale' }))
+
+execSync('git show origin/main:.warning-baseline.json')

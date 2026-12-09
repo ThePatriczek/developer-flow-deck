@@ -1,0 +1,9 @@
+MAX_TRAIN_SIZE = 5
+
+if state != "success":
+    return ("security review failed; "
+            "comment @codex-security in the MR to rerun it")
+
+unresolved = client.unresolved_review_threads(mr.iid)
+if unresolved:
+    return f"{unresolved} unresolved security review thread(s)"

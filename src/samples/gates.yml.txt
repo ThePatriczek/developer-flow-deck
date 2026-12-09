@@ -1,0 +1,15 @@
+pre-commit:
+  parallel: true
+  commands:
+    biome:  { run: bunx biome check {staged_files} }
+    rules:  { glob: ".claude/**", run: bun run rules && bun run parity }
+
+commit-msg:
+  commands:
+    conventional: { run: bun scripts/check-commit-message.ts {1} }
+
+pre-push:
+  commands:
+    prebuild:
+      run: bun run prebuild
+      fail_text: "Fix the gate. Never bypass with LEFTHOOK=0."

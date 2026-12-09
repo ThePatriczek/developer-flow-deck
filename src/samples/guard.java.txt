@@ -1,0 +1,12 @@
+@Test
+void shouldReportOutboundCallsReachedFromTransactions() {
+    var details = NO_OUTBOUND_CALLS_IN_TRANSACTIONS
+            .evaluate(TRANSACTION_FIXTURES)
+            .getFailureReport()
+            .getDetails();
+
+    assertThat(details)
+            .anyMatch(it -> it.contains("Outbound.fetch calls"))
+            .noneMatch(it -> it.contains("listenWithoutTransaction"))
+            .hasSize(2);
+}

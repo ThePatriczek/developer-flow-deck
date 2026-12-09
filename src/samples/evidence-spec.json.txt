@@ -1,0 +1,12 @@
+{
+  "ac": "AC-1",
+  "actor": "Test",
+  "base_expectation": "fail",
+  "expectedBaseFailure": "user adds a trigger",
+  "boundaries": {
+    "llm": "not-used",
+    "backend/api/persistence": "real",
+    "frontend/browser": "real",
+    "fixtures": "setup-only"
+  }
+}

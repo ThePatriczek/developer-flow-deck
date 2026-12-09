@@ -1,0 +1,8 @@
+Finding: 3. Retry repeats a committed write
+Problem: the retry wraps the INSERT and the HTTP call together
+When it breaks: the HTTP call times out after the INSERT commits;
+                the retry inserts the row a second time
+Evidence: `BillingService.java:88`, IT `shouldChargeOnceWhenGatewaySlow`
+          fails on the current head
+Proposal: retry only the HTTP call, commit after it returns
+Guard: ArchUnit rule NO_OUTBOUND_CALLS_IN_TRANSACTIONS

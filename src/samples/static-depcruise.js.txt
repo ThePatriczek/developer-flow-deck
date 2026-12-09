@@ -1,0 +1,16 @@
+{
+  name: 'feature-internals-are-private',
+  severity: 'error',
+  comment: 'Public API: components/, hooks/, contexts/.',
+  from: { path: '^(apps|packages)/([^/]+)/src/features/([^/]+)/' },
+  to: {
+    path: '^$1/$2/src/features/(?!$3/)[^/]+/'
+      + '(?!(?:components|hooks|contexts)/)',
+  },
+},
+{
+  name: 'domain-no-transport-libs',
+  severity: 'error',
+  from: { path: '^packages/[^/]+/src/domain/' },
+  to: { path: 'node_modules/(hono|@orpc|@tanstack|react)' },
+},

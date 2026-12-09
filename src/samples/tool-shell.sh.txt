@@ -1,0 +1,17 @@
+run_shellcheck() {
+  if command -v shellcheck >/dev/null 2>&1; then
+    (cd "$repo" && shellcheck -x -P build/lib "$@")
+    return $?
+  fi
+  docker run --rm -v "$repo":/src -w /src \
+    "$SHELLCHECK_IMAGE" -x -P build/lib "$@"
+}
+
+run_hadolint() {
+  local file="$1"
+  if command -v hadolint >/dev/null 2>&1; then
+    hadolint "$file"
+    return $?
+  fi
+  docker run --rm -i "$HADOLINT_IMAGE" hadolint - <"$file"
+}

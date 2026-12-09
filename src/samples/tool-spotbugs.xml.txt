@@ -1,0 +1,15 @@
+<plugin>
+  <groupId>com.github.spotbugs</groupId>
+  <artifactId>spotbugs-maven-plugin</artifactId>
+  <configuration>
+    <effort>Max</effort>
+    <threshold>Low</threshold>
+    <includeFilterFile>spotbugs-security-include.xml</includeFilterFile>
+    <plugins>
+      <plugin>
+        <groupId>com.h3xstream.findsecbugs</groupId>
+        <artifactId>findsecbugs-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </configuration>
+</plugin>

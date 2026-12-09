@@ -1,0 +1,10 @@
+# Skills: strict use
+
+Skills are not suggestions. They are mandatory.
+Invoke it before the first action, even reading files.
+
+| Thought                         | Reality                    |
+|---------------------------------|----------------------------|
+| "It's just a simple question"   | A question is a task.      |
+| "Let me peek at the code first" | Skill first.               |
+| "It's overkill"                 | If a skill exists, use it. |

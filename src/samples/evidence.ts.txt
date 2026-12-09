@@ -1,0 +1,10 @@
+export function verifiedBytes(key, bytes, digestByKey) {
+  if (sha256(bytes) !== digestByKey.get(key)) {
+    throw new Error(`${key} in the CI artifact bucket`
+      + ' does not match the digest its shard logged;'
+      + ' something else wrote it, so nothing is attached')
+  }
+  return bytes
+}
+
+await page.screenshot({ path, animations: 'disabled' })

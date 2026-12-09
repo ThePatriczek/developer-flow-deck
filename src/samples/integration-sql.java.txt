@@ -1,0 +1,14 @@
+@MaxQueries(value = 1, repeated = 1)
+void shouldEvaluateNullableDateBranches(
+        Boolean condition, LocalDate ifTrue,
+        LocalDate ifFalse, LocalDate expected) {
+    Field<?> result = new IfFunction().buildSql(List.of(
+            DSL.val(condition, Boolean.class),
+            DSL.val(ifTrue, LocalDate.class),
+            DSL.val(ifFalse, LocalDate.class)), List.of())
+            .as("conditional_date");
+
+    assertThat(dsl.select(result).fetchSingle()
+            .get("conditional_date", LocalDate.class))
+            .isEqualTo(expected);
+}

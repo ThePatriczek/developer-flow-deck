@@ -1,0 +1,15 @@
+const RULE_LINE_BUDGET = 70
+const ALWAYS_ON_BUDGET = 300
+const SKILL_LINE_BUDGET = 150
+
+const stalePathViolations = (root, file, source) =>
+  readLines(source).flatMap((line, index) =>
+    [...line.matchAll(/`([^`]+)`/g)]
+      .map((match) => match[1])
+      .filter(looksLikeRepoPath)
+      .filter((span) => !pathExists(root, span))
+      .map((span) => ({
+        file,
+        rule: 'stale-path',
+        detail: `line ${index + 1}: ${span} does not exist`,
+      })))

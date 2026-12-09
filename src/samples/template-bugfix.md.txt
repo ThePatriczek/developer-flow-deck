@@ -1,0 +1,10 @@
+## 🐞 Co bylo rozbité
+## 💡 Příčina
+## 🔧 Oprava
+## 🚶 Jak ověřit opravu
+
+<details><summary>🤖 Pro AI agenty</summary>
+
+### Root cause
+### Regression test
+- [ ] Regression test exists and fails without the fix
