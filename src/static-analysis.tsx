@@ -37,11 +37,11 @@ export function staticAnalysisSlides() {
         { area: 'Moduly a balíčky', typescript: 'turbo boundaries', java: 'Spring Modulith' },
         { area: 'Mrtvý kód', typescript: 'knip', java: 'PMD unused, ArchUnit DeadCode' },
         { area: 'Duplicity', typescript: 'jscpd', java: 'jscpd --format java' },
-        { area: 'Kontrakty API', typescript: 'graphql-inspector', java: 'oasdiff (OpenAPI)' },
-        { area: 'Závislosti a licence', typescript: 'syncpack, Renovate', java: 'cargo-deny (Rust)' },
+        { area: 'Kontrakty API', shared: 'graphql-inspector (GraphQL), oasdiff (OpenAPI)' },
+        { area: 'Závislosti a licence', shared: 'syncpack, Renovate, cargo-deny (Rust)' },
         { area: 'Bezpečnost', typescript: 'GritQL no-unchecked-link', java: 'SpotBugs + FindSecBugs' },
-        { area: 'Texty', typescript: 'detect-slop', java: 'humanizer vzory ve skillu' },
-        { area: 'Skripty a Dockerfile', typescript: 'shellcheck', java: 'hadolint' },
+        { area: 'Texty', shared: 'detect-slop, humanizer vzory ve skillu na dokumentaci' },
+        { area: 'Skripty a Dockerfile', shared: 'shellcheck, hadolint' },
       ]}
       notes="Každá problematika má nástroj na obou stranách stacku. Všechno běží v pre-push i v CI a nálezy vrací agentovi hook hned po editaci."
     />,

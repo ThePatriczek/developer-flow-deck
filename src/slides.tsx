@@ -172,11 +172,9 @@ export function EvidenceSlide({ title, shots, caption, notes }: EvidenceSlidePro
   )
 }
 
-export type ToolRow = {
-  area: string
-  typescript: string
-  java: string
-}
+export type ToolRow =
+  | { area: string; typescript: string; java: string }
+  | { area: string; shared: string }
 
 type ToolMapSlideProps = {
   title: string
@@ -200,8 +198,14 @@ export function ToolMapSlide({ title, rows, notes }: ToolMapSlideProps) {
           {rows.map((row) => (
             <tr key={row.area}>
               <td>{row.area}</td>
-              <td>{row.typescript}</td>
-              <td>{row.java}</td>
+              {'shared' in row ? (
+                <td colSpan={2} className="tool-map-shared">{row.shared}</td>
+              ) : (
+                <>
+                  <td>{row.typescript}</td>
+                  <td>{row.java}</td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>
