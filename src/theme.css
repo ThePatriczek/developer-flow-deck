@@ -321,46 +321,6 @@ body,
   font-weight: 600;
 }
 
-.loop {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  width: 1640px;
-  margin-top: 64px;
-}
-
-.loop-step {
-  padding: 28px 24px;
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--green);
-  background: var(--grey-900);
-  text-align: left;
-}
-
-.loop-step .step-no {
-  display: block;
-  margin-bottom: 14px;
-  font-family: var(--font-display);
-  font-size: 20px;
-  color: var(--grey-300);
-}
-
-.loop-step .step-name {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 30px;
-  text-transform: uppercase;
-  color: var(--green);
-}
-
-.loop-step .step-what {
-  display: block;
-  margin-top: 10px;
-  font-size: 22px;
-  line-height: 1.4;
-  color: var(--grey-100);
-}
-
 .doc-slide,
 .evidence-slide,
 .diagram-slide {
@@ -541,15 +501,14 @@ body,
   }
 }
 
-.reveal section.present .bullets li,
-.reveal section.present .loop-step {
+.reveal section.present .bullets li {
   animation: enter-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(220ms + var(--i, 0) * 90ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal section.present .bullets li,
-  .reveal section.present .loop-step {
+  .reveal section.present .loop-wheel * {
     animation: none;
   }
 }
@@ -618,4 +577,149 @@ body,
 .compare-side .bullets li::before {
   width: 18px;
   height: 18px;
+}
+
+.wheel-slide {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 56px;
+}
+
+.wheel-slide h3 {
+  margin: 0 0 8px;
+  font-size: 56px;
+  text-align: center;
+}
+
+.loop-wheel {
+  width: 1700px;
+  height: 880px;
+  overflow: visible;
+}
+
+.loop-wheel text {
+  text-anchor: start;
+}
+
+.wheel-node rect {
+  fill: var(--grey-900);
+  stroke: var(--green);
+  stroke-width: 2;
+}
+
+.wheel-node-no {
+  font-family: var(--font-display);
+  font-size: 22px;
+  fill: var(--grey-300);
+}
+
+.wheel-node-name {
+  font-family: var(--font-display);
+  font-size: 30px;
+  text-transform: uppercase;
+  fill: var(--green);
+}
+
+.wheel-node-what {
+  font-family: "Roboto Mono", monospace;
+  font-size: 18px;
+  fill: var(--grey-100);
+}
+
+.wheel-node .wheel-tool-mark {
+  fill: var(--green);
+  stroke: none;
+}
+
+.wheel-arc {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.wheel-head,
+.wheel-feedback-head {
+  fill: var(--green);
+}
+
+.wheel-feedback-path {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
+  stroke-dasharray: 10 10;
+  animation: wheel-flow 1.2s linear infinite;
+}
+
+.wheel-feedback-label {
+  font-family: "Roboto Mono", monospace;
+  font-size: 22px;
+  fill: var(--green);
+  text-anchor: middle !important;
+  paint-order: stroke;
+  stroke: #000;
+  stroke-width: 8px;
+}
+
+.wheel-center text {
+  text-anchor: middle;
+}
+
+.wheel-center-title {
+  font-family: var(--font-display);
+  font-size: 44px;
+  text-transform: uppercase;
+  fill: #fff;
+}
+
+
+.wheel-pulse {
+  fill: var(--green);
+  filter: drop-shadow(0 0 6px var(--green));
+}
+
+@keyframes wheel-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes wheel-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wheel-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.reveal section.present .wheel-node > rect,
+.reveal section.present .wheel-node > text,
+.reveal section.present .wheel-tool {
+  animation: wheel-fade 420ms ease-out both;
+  animation-delay: var(--delay);
+}
+
+.reveal section.present .wheel-arc {
+  animation: wheel-draw 340ms ease-in-out both;
+  animation-delay: var(--delay);
+}
+
+.reveal section.present .wheel-head,
+.reveal section.present .wheel-feedback,
+.reveal section.present .wheel-center,
+.reveal section.present .wheel-pulse {
+  animation: wheel-fade 380ms ease-out both;
+  animation-delay: var(--delay);
 }
