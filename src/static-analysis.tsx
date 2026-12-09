@@ -80,14 +80,14 @@ export function staticAnalysisSlides() {
         { label: 'Java, PMD', file: 'rulesets/java-slop.xml', language: 'xml', code: toolJavaUnused },
       ]}
       caption={<>Nepoužité soubory, exporty, závislosti a pole. Oprava = <strong>smazat</strong>.</>}
-      notes="Agent po refaktoringu rád nechává mrtvý kód. knip najde nepoužité soubory, exporty a závislosti. V Javě PMD unused pravidla a navíc ArchUnit DeadCode nad grafem volání, ten ukážeme v sémantické analýze."
+      notes="knip najde nepoužité soubory, exporty a závislosti. V Javě PMD unused pravidla a navíc ArchUnit DeadCode nad grafem volání, ten ukážeme v sémantické analýze."
     />,
     <CodeSlide
       key="static-duplicates"
       title="Duplicitní kód"
       samples={[{ label: 'TypeScript a Rust, jscpd', file: '.jscpd.json, package.json', language: 'json', code: toolJscpd }]}
       caption={<>Nový klon = <strong>fail</strong>. Java: zatím <strong>nehlídáme</strong>, otevřená díra.</>}
-      notes="Agent kopíruje rychleji než člověk. jscpd s baseline otisků klonů: staré klony zmražené, nový build shodí. V jiném repu threshold 0 na produkční kód. Pro Javu tu díru přiznáváme."
+      notes="jscpd s baseline otisků klonů: staré klony zmražené, nový build shodí. V jiném repu threshold 0 na produkční kód. Pro Javu tu díru přiznáváme."
     />,
     <CodeSlide
       key="static-security"

@@ -1,5 +1,5 @@
-import { Code, Fragment, Slide } from '@revealjs/react'
-import type { ReactNode } from 'react'
+import { Code, Slide } from '@revealjs/react'
+import type { CSSProperties, ReactNode } from 'react'
 
 type TitleSlideProps = {
   kicker: string
@@ -47,9 +47,9 @@ export function BulletSlide({ title, bullets, notes }: BulletSlideProps) {
       <h3>{title}</h3>
       <ul className="bullets">
         {bullets.map((bullet, position) => (
-          <Fragment as="li" animation="fade-up" key={position}>
+          <li key={position} style={{ '--i': position } as CSSProperties}>
             {bullet}
-          </Fragment>
+          </li>
         ))}
       </ul>
     </Slide>
@@ -110,11 +110,11 @@ export function LoopSlide({ title, steps, notes }: LoopSlideProps) {
       <h3 style={{ fontSize: 60 }}>{title}</h3>
       <div className="loop">
         {steps.map((step, position) => (
-          <Fragment className="loop-step" animation="fade-up" key={step.name}>
+          <div className="loop-step" key={step.name} style={{ '--i': position } as CSSProperties}>
             <span className="step-no">{String(position + 1).padStart(2, '0')}</span>
             <span className="step-name">{step.name}</span>
             <span className="step-what">{step.what}</span>
-          </Fragment>
+          </div>
         ))}
       </div>
     </Slide>
