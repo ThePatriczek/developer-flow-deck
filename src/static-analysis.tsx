@@ -3,6 +3,15 @@ import staticArchunit from './samples/static-archunit.java.txt?raw'
 import staticDepcruise from './samples/static-depcruise.js.txt?raw'
 import staticGrit from './samples/static-grit.txt?raw'
 import staticPmd from './samples/static-pmd.xml.txt?raw'
+import toolCargoDeny from './samples/tool-cargo-deny.toml.txt?raw'
+import toolCustomGates from './samples/tool-custom-gates.txt?raw'
+import toolGraphqlInspector from './samples/tool-graphql-inspector.ts.txt?raw'
+import toolHumanizer from './samples/tool-humanizer.md.txt?raw'
+import toolJscpdJava from './samples/tool-jscpd-java.ts.txt?raw'
+import toolNamingJava from './samples/tool-naming-java.txt?raw'
+import toolNamingTs from './samples/tool-naming-ts.txt?raw'
+import toolOasdiff from './samples/tool-oasdiff.sh.txt?raw'
+import toolSyncpack from './samples/tool-syncpack.txt?raw'
 import toolBiome from './samples/tool-biome.json.txt?raw'
 import toolGritSecurity from './samples/tool-grit-security.txt?raw'
 import toolJavaUnused from './samples/tool-java-unused.xml.txt?raw'
@@ -21,16 +30,20 @@ export function staticAnalysisSlides() {
       key="static-map"
       title="Mapa nástrojů"
       rows={[
-        { area: 'Lint a kvalita', typescript: 'Biome', java: 'PMD' },
-        { area: 'Vlastní pravidla', typescript: 'GritQL pluginy', java: 'PMD XPath' },
+        { area: 'Lint a kvalita', typescript: 'Biome (Rust: clippy)', java: 'PMD' },
+        { area: 'Cesty a názvy', typescript: 'Biome, dependency-cruiser', java: 'ArchUnit NamingArchTest' },
+        { area: 'Vlastní pravidla', typescript: 'GritQL, 40 AST a SQL skriptů', java: 'PMD XPath' },
         { area: 'Vrstvy a soubory', typescript: 'dependency-cruiser', java: 'ArchUnit' },
         { area: 'Moduly a balíčky', typescript: 'turbo boundaries', java: 'Spring Modulith' },
         { area: 'Mrtvý kód', typescript: 'knip', java: 'PMD unused, ArchUnit DeadCode' },
-        { area: 'Duplicity', typescript: 'jscpd', java: 'zatím ne' },
+        { area: 'Duplicity', typescript: 'jscpd', java: 'jscpd --format java' },
+        { area: 'Kontrakty API', typescript: 'graphql-inspector', java: 'oasdiff (OpenAPI)' },
+        { area: 'Závislosti a licence', typescript: 'syncpack, Renovate', java: 'cargo-deny (Rust)' },
         { area: 'Bezpečnost', typescript: 'GritQL no-unchecked-link', java: 'SpotBugs + FindSecBugs' },
-        { area: 'Texty a skripty', typescript: 'detect-slop', java: 'shellcheck, hadolint' },
+        { area: 'Texty', typescript: 'detect-slop', java: 'humanizer vzory ve skillu' },
+        { area: 'Skripty a Dockerfile', typescript: 'shellcheck', java: 'hadolint' },
       ]}
-      notes="Každá problematika má nástroj na obou stranách stacku. Duplicity v Javě zatím nehlídáme, to je poctivě přiznaná díra. Všechno běží v pre-push i v CI a nálezy vrací agentovi hook hned po editaci."
+      notes="Každá problematika má nástroj na obou stranách stacku. Všechno běží v pre-push i v CI a nálezy vrací agentovi hook hned po editaci."
     />,
     <CodeSlide
       key="static-lint"
@@ -43,6 +56,16 @@ export function staticAnalysisSlides() {
       notes="Biome: jeden nástroj místo ESLint a Prettier, zákaz barrel exportů, any, zakázané importy s náhradou, kebab-case. PMD: kognitivní složitost, inline FQN, dlouhé seznamy parametrů, failOnViolation."
     />,
     <CodeSlide
+      key="static-naming"
+      title="Cesty a názvy souborů"
+      samples={[
+        { label: 'TypeScript, Biome + dependency-cruiser', file: 'biome.json, .dependency-cruiser.cjs', language: 'javascript', code: toolNamingTs },
+        { label: 'Java, ArchUnit', file: 'architecture/shared/NamingArchTest.java', language: 'java', code: toolNamingJava },
+      ]}
+      caption={<>Kde soubor leží a jak se jmenuje, je <strong>pravidlo</strong>, ne zvyk.</>}
+      notes="TS: kebab-case názvy souborů, feature-first layout, shared nesmí do features, vnitřek feature je privátní. Java: přípona podle vrstvy (Repository, Dto, DtoMapper, Module, Controller), žádné Helper, Util, Manager, žádné V1 v názvu třídy, vágní doménové názvy jako Info nebo Result neprojdou."
+    />,
+    <CodeSlide
       key="static-custom"
       title="Vlastní pravidla"
       samples={[
@@ -51,6 +74,15 @@ export function staticAnalysisSlides() {
       ]}
       caption={<>Opakovaná připomínka z review se mění v <strong>pravidlo</strong>, ne v komentář.</>}
       notes="GritQL: vzor nad kódem, design lint (nested card, glow, gradient, text pod 12 px), hlášený jen na změněných řádcích. PMD XPath: privátní boolean metoda, kterou všude negujeme."
+    />,
+    <CodeSlide
+      key="static-custom-gates"
+      title="Vlastní gates nad AST a SQL"
+      samples={[
+        { label: 'TypeScript, Babel AST a SQL skripty', file: 'package.json', language: 'javascript', code: toolCustomGates },
+      ]}
+      caption={<>Každý název = <strong>skript s testem</strong>, vzniklý z reálného nálezu.</>}
+      notes="Kolem 40 malých gates: query-loops (N+1), tenant-subqueries a per-row-visibility (únik dat mezi tenanty), sql-escapes, index-catalog a query-plans-baseline (plány dotazů), swallowed-errors, link-validity, design pravidla gridu. Každý má fixture test v gate:test."
     />,
     <CodeSlide
       key="static-layers"
@@ -85,9 +117,32 @@ export function staticAnalysisSlides() {
     <CodeSlide
       key="static-duplicates"
       title="Duplicitní kód"
-      samples={[{ label: 'TypeScript a Rust, jscpd', file: '.jscpd.json, package.json', language: 'json', code: toolJscpd }]}
-      caption={<>Nový klon = <strong>fail</strong>. Java: zatím <strong>nehlídáme</strong>, otevřená díra.</>}
-      notes="jscpd s baseline otisků klonů: staré klony zmražené, nový build shodí. V jiném repu threshold 0 na produkční kód. Pro Javu tu díru přiznáváme."
+      samples={[
+        { label: 'TypeScript a Rust, jscpd', file: '.jscpd.json, package.json', language: 'json', code: toolJscpd },
+        { label: 'Java, jscpd', file: 'scripts/duplication-gate.ts', language: 'typescript', code: toolJscpdJava },
+      ]}
+      caption={<>Stejný detektor pro oba stacky. Nový klon = <strong>fail</strong>.</>}
+      notes="jscpd s baseline otisků klonů: staré klony zmražené, nový build shodí. V jiném repu threshold 0. Pro Javu stejný gate s --format java nad src/main/java všech modulů, aktuálně v MR s frontend quality gates."
+    />,
+    <CodeSlide
+      key="static-contracts"
+      title="Kontrakty API"
+      samples={[
+        { label: 'GraphQL, graphql-inspector', file: 'packages/graphql/scripts/inspect.ts', language: 'typescript', code: toolGraphqlInspector },
+        { label: 'REST OpenAPI, oasdiff', file: 'scripts/contract-diff.sh', language: 'bash', code: toolOasdiff },
+      ]}
+      caption={<>Schéma se porovná s <strong>origin/main</strong>. Breaking change = fail.</>}
+      notes="GraphQL schéma servíruje Java backend, frontend dokumenty se proti němu validují a diff proti main hlásí breaking změny. REST kontrakt se generuje do snapshotu a oasdiff ho porovná s base, severity se ladí v souboru."
+    />,
+    <CodeSlide
+      key="static-deps"
+      title="Závislosti a licence"
+      samples={[
+        { label: 'TypeScript, syncpack + Renovate', file: 'package.json', language: 'javascript', code: toolSyncpack },
+        { label: 'Rust, cargo-deny', file: 'deny.toml', language: 'toml', code: toolCargoDeny },
+      ]}
+      caption={<>Jedna verze knihovny, <strong>povolené licence</strong>, zakázané crates s důvodem.</>}
+      notes="syncpack hlídá, že všechny workspace mají stejnou verzi závislosti. cargo-deny: yanked a advisories, whitelist licencí, zákaz duplicitních verzí a wildcardů, zakázané crates s důvodem."
     />,
     <CodeSlide
       key="static-security"
@@ -101,13 +156,22 @@ export function staticAnalysisSlides() {
     />,
     <CodeSlide
       key="static-text"
-      title="Texty, skripty a Dockerfile"
+      title="Texty a AI slop"
       samples={[
         { label: 'TypeScript, detect-slop', file: 'scripts/detect-slop.ts', language: 'typescript', code: toolSlop },
+        { label: 'Skill, humanizer vzory', file: '.claude/skills/docs-copy/SKILL.md', language: 'markdown', code: toolHumanizer },
+      ]}
+      caption={<>Nejdřív <strong>deterministický check</strong>, pak review proti vzorům.</>}
+      notes="detect-slop zakazuje v UI textech prostřední tečku, odrážku, dlouhou pomlčku a AI slovník. Skill na texty dokumentace převzal vzory z MIT humanizer skillu a doplnil české kalky. Nález má pevný JSON tvar s přepisem."
+    />,
+    <CodeSlide
+      key="static-shell"
+      title="Skripty a Dockerfile"
+      samples={[
         { label: 'Shell, shellcheck + hadolint', file: '.githooks/shell-checks.sh', language: 'bash', code: toolShell },
       ]}
-      caption={<>I tahle prezentace musela projít <strong>detect-slop</strong>.</>}
-      notes="detect-slop zakazuje v UI textech prostřední tečku, odrážku, dlouhou pomlčku a AI buzzwordy. shellcheck a hadolint běží jako PostToolUse hook i v pre-push."
+      caption={<>Běží jako hook <strong>hned po editaci</strong> i v pre-push.</>}
+      notes="shellcheck pro každý shell skript, hadolint pro Dockerfile. Bez lokální binárky se pustí přes docker."
     />,
   ]
 }
