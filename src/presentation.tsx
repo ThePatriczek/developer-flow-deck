@@ -62,7 +62,7 @@ const topics: Topic[] = [
     claim: 'Agent zná pravidla dřív, než napíše první řádek.',
     benefitTitle: 'K čemu jsou',
     benefits: [
-      <>Znalost žije <strong>v repu</strong>, ne v hlavách</>,
+      <>Routovací tabulka: <strong>typ úkolu → skill</strong></>,
       <>Skill je <strong>postup</strong>, ne doporučení</>,
       <>Pravidla se načtou jen <strong>pro dotčené cesty</strong></>,
       <>Zastaralý skill je <strong>bug</strong></>,
@@ -113,8 +113,8 @@ const topics: Topic[] = [
       <>Hranice modulů a vrstev <strong>vynucené buildem</strong></>,
       <>Zákazy anti-patternů s <strong>důvodem v hlášce</strong></>,
       <>Design lint: <strong>žádný glow, gradient, nested card</strong></>,
-      <>Review řeší logiku, <strong>ne styl</strong></>,
-      <>Agent dostane <strong>přesný fix</strong>, ne „nelíbí se mi“</>,
+      <>Co hlídá lint, review <strong>nereportuje</strong></>,
+      <>Hláška nese <strong>instrukci k opravě</strong></>,
     ],
     notes:
       'Java: ArchUnit + Spring Modulith + PMD + SpotBugs. TS: Biome + GritQL pluginy + dependency-cruiser + knip + turbo boundaries. Každé pravidlo má "because", to je instrukce pro agenta, jak to opravit.',
@@ -130,7 +130,7 @@ const topics: Topic[] = [
       <>Baseline se porovná s <strong>main</strong></>,
       <>Pokles = baseline se <strong>hned utáhne</strong></>,
       <>Výjimka jen s <strong>důvodem a počtem</strong></>,
-      <>Kvalita roste <strong>monotónně</strong></>,
+      <>Nightly job <strong>zvedá mutační floors</strong></>,
     ],
     notes:
       'Tři pojistky: číslo vzrostlo → fail. Číslo kleslo a baseline není utažená → fail (stale). Commitnutá baseline vyšší než na main → fail. V Javě totéž jako seznam výjimek, který smí jen ubývat.',
@@ -360,7 +360,7 @@ const topics: Topic[] = [
   },
   {
     title: 'Challenging před kódem',
-    claim: 'Nejlevnější bug je ten, který se nenapíše.',
+    claim: 'Oponentura začíná nad zadáním, ne nad diffem.',
     benefitTitle: 'K čemu je',
     benefits: [
       <>Přepis schůzky → <strong>diskuse → issue</strong></>,
@@ -391,7 +391,7 @@ const topics: Topic[] = [
       <>Pak test, který <strong>padne po revertu</strong></>,
       <>Až nakonec <strong>věta do skillu</strong></>,
       <>Pravidla mají <strong>vlastní testy</strong> nad fixtures</>,
-      <>Stejná chyba se <strong>nevrátí</strong></>,
+      <><strong>Guard</strong> je povinné pole nálezu</>,
     ],
     notes:
       'Pravidlo ve všech repech: defekt nalezený review, CI, walkthrough nebo oponentem dostane guard ve stejné změně. Preference: lint rule > test > próza. ArchUnit pravidla se testují proti fixtures, aby pravidlo samo nebylo tichý pass.',
@@ -408,10 +408,10 @@ const topics: Topic[] = [
   },
   {
     title: 'Gates a merge train',
-    claim: 'Do main se dostane jen to, co prošlo vším.',
+    claim: 'Max. 5 MR ve vlaku, merge na pinned SHA.',
     benefitTitle: 'K čemu jsou',
     benefits: [
-      <>Pre-commit: <strong>rychlé a lokální</strong></>,
+      <>Pre-commit: <strong>formát, Biome, lint instrukcí</strong></>,
       <>Pre-push: testy, mutace, <strong>PMD, gates paralelně</strong></>,
       <>Security review <strong>na každý push</strong></>,
       <>Merge train jen se <strong>zeleným headem</strong></>,
@@ -475,13 +475,13 @@ export function Presentation() {
         <BulletSlide
           title="O čem to bude"
           bullets={[
-            <>Agent napíše kód <strong>rychleji</strong> než člověk</>,
-            <>Review člověkem <strong>neškáluje</strong></>,
-            <>Tvrzení agenta <strong>nejsou důkaz</strong></>,
-            <>Řešení: <strong>kolečko</strong> gates, evidence a oponentury</>,
+            <>Kolečko od <strong>zadání po merge</strong></>,
+            <>Každý krok: <strong>gate a artefakt</strong></>,
+            <>Analýza <strong>statická, sémantická, integrační</strong></>,
+            <><strong>Evidence a oponentura</strong> místo důvěry</>,
             <>Ukázky v <strong>TypeScriptu a Javě</strong></>,
           ]}
-          notes="Problém: objem kódu od agentů roste rychleji než kapacita review. Odpověď není víc lidí na review, ale smyčka, která vynucuje kvalitu automaticky a lidem nechává jen rozhodnutí."
+          notes="Agenda. Každá kapitola: k čemu to je, pak konkrétní konfigurace a kód z našich repozitářů, TypeScript a Java vedle sebe."
         />
 
         <LoopSlide
@@ -541,11 +541,11 @@ export function Presentation() {
         <BulletSlide
           title="Co tím získáme"
           bullets={[
-            <><strong>Stabilita</strong>: main je vždy zelený</>,
+            <><strong>Stabilita</strong>: do main jen přes vlak</>,
             <><strong>Predikovatelný výstup</strong>: stejný tvar MR</>,
             <><strong>Škálování</strong>: review dělají agenti, rozhoduje člověk</>,
             <><strong>Důvěra</strong>: každé tvrzení má důkaz</>,
-            <><strong>Ratchet</strong>: kvalita jen roste</>,
+            <><strong>Ratchet</strong>: dluh smí jen klesat</>,
           ]}
           notes="Závěr: agent je nedeterministický, ale kolečko kolem něj je deterministické. Proto je deterministický i výstup."
         />

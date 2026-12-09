@@ -529,3 +529,27 @@ body,
 .doc-body {
   max-width: 1504px;
 }
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal section.present .bullets li,
+.reveal section.present .loop-step {
+  animation: enter-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(220ms + var(--i, 0) * 90ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal section.present .bullets li,
+  .reveal section.present .loop-step {
+    animation: none;
+  }
+}
