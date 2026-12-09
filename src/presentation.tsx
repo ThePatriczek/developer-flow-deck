@@ -3,8 +3,8 @@ import RevealNotes from 'reveal.js/plugin/notes'
 import type { ReactNode } from 'react'
 import { practiceSlides } from './practice'
 import { staticAnalysisSlides, toolMapSlide } from './static-analysis'
-import { LoopWheelSlide } from './loop-wheel'
-import { BulletSlide, CompareSlide, DiagramSlide, SectionSlide, TitleSlide } from './slides'
+import { LoopWheelSlide, PhaseSlide } from './loop-wheel'
+import { BulletSlide, CompareSlide, DiagramSlide, TitleSlide } from './slides'
 
 const integrationFlow = `sequenceDiagram
     participant T as Integrační test
@@ -28,8 +28,11 @@ flowchart LR
 `
 
 type Topic = {
-  title: ReactNode
+  title: string
   claim: string
+  phase: number[]
+  what: string
+  impact: string
   benefitTitle: string
   benefits: ReactNode[]
   notes?: string
@@ -39,6 +42,9 @@ type Topic = {
 const topics: Topic[] = [
   {
     title: 'Pravidla a skilly',
+    phase: [1],
+    what: 'Instrukce uložené v repu: CLAUDE.md, pravidla pro konkrétní cesty a skilly s postupem pro každý typ úkolu.',
+    impact: 'Agent začíná každý úkol se stejnými pravidly. Výsledek nezávisí na modelu ani na tom, kdo zadává.',
     claim: 'Agent zná pravidla dřív, než napíše první řádek.',
     benefitTitle: 'K čemu jsou',
     benefits: [
@@ -67,6 +73,9 @@ const topics: Topic[] = [
   },
   {
     title: 'Guardrails v agentovi',
+    phase: [2],
+    what: 'Hooky v agentovi, které se spustí po každé editaci, před pushem a před tím, než agent řekne hotovo.',
+    impact: 'Chyba se vrátí agentovi do pár sekund, ne až v CI. Kolečko se netočí naprázdno.',
     claim: 'Hooky zastaví chybu ve chvíli, kdy vznikne.',
     benefitTitle: 'K čemu jsou',
     benefits: [
@@ -81,6 +90,9 @@ const topics: Topic[] = [
   },
   {
     title: 'Statická analýza',
+    phase: [3],
+    what: 'Kontrola kódu bez spuštění: lint, architektura, cesty a názvy, mrtvý kód, duplicity, bezpečnost.',
+    impact: 'Strukturální chyby neprojdou do testů ani do review. Review pak řeší jen logiku.',
     claim: 'Architektura jako spustitelný test, ne jako wiki stránka.',
     benefitTitle: 'K čemu je',
     benefits: [
@@ -95,6 +107,9 @@ const topics: Topic[] = [
   },
   {
     title: 'Sémantická analýza',
+    phase: [3],
+    what: 'Analýza nad typy a grafem volání: co kód opravdu dělá a kdo ho používá.',
+    impact: 'Najde, co lint nevidí: nedosažitelný kód, zbytečně tažená data, porušené hranice.',
     claim: 'Rozumí tomu, co kód dělá, ne jen jak vypadá.',
     benefitTitle: 'K čemu je',
     benefits: [
@@ -131,6 +146,9 @@ const topics: Topic[] = [
   },
   {
     title: 'Testy, které umí selhat',
+    phase: [4],
+    what: 'Mutační testy: nástroj záměrně rozbije změněný kód a test musí spadnout.',
+    impact: 'Zelené testy znamenají, že by chybu opravdu chytily. Bez toho je coverage jen číslo.',
     claim: 'Coverage říká, že řádek běžel. Ne, že test chybu pozná.',
     benefitTitle: 'K čemu jsou mutační testy',
     benefits: [
@@ -168,6 +186,9 @@ const topics: Topic[] = [
   },
   {
     title: 'Integrační analýza',
+    phase: [3, 4],
+    what: 'Backend testy proti reálné databázi přes HTTP, s nahráním každého SQL dotazu a jeho plánu.',
+    impact: 'N+1, chybějící index a zápis při čtení se chytí v testech, ne v produkci.',
     claim: 'Reálná databáze, reálné SQL, měřené dotazy.',
     benefitTitle: 'K čemu je',
     benefits: [
@@ -202,6 +223,9 @@ const topics: Topic[] = [
   },
   {
     title: 'E2E a session scanning',
+    phase: [4, 5],
+    what: 'Scénáře v prohlížeči a měření toho, co uživatel opravdu vidí: layout, kontrast, výkon.',
+    impact: 'Hotovo se ověří v běžící aplikaci. Ze stejného běhu vzniká evidence i dokumentace.',
     claim: 'Agent projde aplikaci jako uživatel a měří, co vidí.',
     benefitTitle: 'K čemu jsou',
     benefits: [
@@ -224,6 +248,9 @@ const topics: Topic[] = [
   },
   {
     title: 'Evidence a výstup',
+    phase: [5, 7],
+    what: 'Screenshoty, video a popis MR ve stejné šabloně pro lidi i pro agenty.',
+    impact: 'Reviewer ověří změnu bez spouštění a ví, kde co hledat. Neověřené je napsané výslovně.',
     claim: '„Hotovo“ je pozorování, ne předpověď.',
     benefitTitle: 'K čemu je',
     benefits: [
@@ -239,6 +266,9 @@ const topics: Topic[] = [
   },
   {
     title: 'Oponentura',
+    phase: [6, 0],
+    what: 'Nezávislý reviewer s čistým kontextem, nad zadáním i nad hotovým diffem.',
+    impact: 'Každý nález se vrací do kolečka jako nové pravidlo. Další průchod je přísnější.',
     claim: 'Autor nikdy nereviewuje sám sebe.',
     benefitTitle: 'K čemu je',
     benefits: [
@@ -290,6 +320,9 @@ const topics: Topic[] = [
   },
   {
     title: 'Gates',
+    phase: [7],
+    what: 'Pre-commit, pre-push a security review, které musí projít před merge.',
+    impact: 'Do main se dostane jen to, co prošlo celým kolečkem. Obejít to nejde.',
     claim: 'Gate se opraví, neobchází.',
     benefitTitle: 'K čemu jsou',
     benefits: [
@@ -370,7 +403,16 @@ export function Presentation() {
           sectionIndex += 1
           const key = `topic-${sectionIndex}`
           return [
-            <SectionSlide key={`${key}-section`} index={sectionIndex} title={topic.title} claim={topic.claim} />,
+            <PhaseSlide
+              key={`${key}-phase`}
+              index={sectionIndex}
+              title={topic.title}
+              steps={loopSteps.map((step) => step.name)}
+              active={topic.phase}
+              what={topic.what}
+              impact={topic.impact}
+              notes={topic.claim}
+            />,
             <BulletSlide key={`${key}-benefits`} title={topic.benefitTitle} bullets={topic.benefits} notes={topic.notes} />,
             ...(topic.slides?.() ?? []),
           ]

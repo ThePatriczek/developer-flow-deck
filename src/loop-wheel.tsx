@@ -171,3 +171,59 @@ export function LoopWheelSlide({ title, steps, feedback, notes }: LoopWheelSlide
     </Slide>
   )
 }
+
+type PhaseSlideProps = {
+  index: number
+  title: string
+  steps: string[]
+  active: number[]
+  what: string
+  impact: string
+  notes?: string
+}
+
+const MINI_RADIUS = 200
+const MINI_NODE = 34
+
+export function PhaseSlide({ index, title, steps, active, what, impact, notes }: PhaseSlideProps) {
+  const at = (step: number, radius: number): Point => {
+    const angle = angleOf(step, steps.length)
+    return { x: radius * Math.cos(angle), y: radius * Math.sin(angle) }
+  }
+  return (
+    <Slide className="phase-slide" notes={notes} transition="fade">
+      <svg className="phase-wheel" viewBox="-330 -300 660 600" role="img" aria-label={`Fáze: ${active.map((step) => steps[step]).join(', ')}`}>
+        <circle className="phase-ring" r={MINI_RADIUS} />
+        {steps.map((name, step) => {
+          const center = at(step, MINI_RADIUS)
+          const angle = angleOf(step, steps.length)
+          const side = Math.abs(Math.cos(angle)) < 0.3 ? 'middle' : Math.cos(angle) > 0 ? 'start' : 'end'
+          const label =
+            side === 'middle'
+              ? { x: center.x, y: center.y + Math.sign(Math.sin(angle)) * (MINI_NODE + 30) }
+              : { x: center.x + (side === 'start' ? 1 : -1) * (MINI_NODE + 14), y: center.y }
+          const isActive = active.includes(step)
+          return (
+            <g key={name} className={isActive ? 'phase-node active' : 'phase-node'}>
+              <circle cx={center.x} cy={center.y} r={MINI_NODE} />
+              <text className="phase-node-no" x={center.x} y={center.y + 8}>
+                {String(step + 1).padStart(2, '0')}
+              </text>
+              <text className="phase-node-name" x={label.x} y={label.y + 7} style={{ textAnchor: side }}>
+                {name}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+      <div className="phase-text">
+        <p className="section-index">{String(index).padStart(2, '0')}</p>
+        <h2>{title}</h2>
+        <p className="phase-label">Co to je</p>
+        <p className="phase-body">{what}</p>
+        <p className="phase-label">Dopad na kolečko</p>
+        <p className="phase-body">{impact}</p>
+      </div>
+    </Slide>
+  )
+}
