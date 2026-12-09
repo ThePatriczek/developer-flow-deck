@@ -141,6 +141,15 @@ body,
   line-height: 1;
 }
 
+.title-slide h1:has(.title-accent) {
+  color: var(--white);
+  white-space: nowrap;
+}
+
+.title-slide .title-accent {
+  color: var(--green);
+}
+
 .title-slide .kicker,
 .mark {
   margin: 0;
