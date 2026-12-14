@@ -66,11 +66,11 @@ export function staticAnalysisSlides() {
         tool: 'ArchUnit NamingArchTest',
         points: [
           <>Přípona podle <strong>vrstvy</strong></>,
-          <>Žádné <strong>Helper, Util, Manager</strong></>,
-          <>Žádné <strong>V1</strong> v názvu třídy</>,
+          <>Žádné <strong>Summary, Info, Util</strong></>,
+          <>Testy pojmenované <strong>po třídách</strong></>,
         ],
       }}
-      notes="TS: useFilenamingConvention kebab-case, shared nesmí importovat z features, cizí feature smí jen components, hooks a contexts. Java: Repository, Dto, DtoMapper, Module, Controller podle balíčku. Vágní doménové názvy jako Info, Result nebo Summary neprojdou."
+      notes="TS: useFilenamingConvention kebab-case, shared nesmí importovat z features, cizí feature smí jen components, hooks a contexts. Java: Repository, Dto, DtoMapper, Module, Controller podle balíčku. Vágní názvy jako Summary, Info, Util, Helper nebo Manager neprojdou. Test se jmenuje po testované třídě: FooTest, FooIT, žádné vymyšlené skupiny."
     />,
     <CompareSlide
       key="static-layers"
@@ -86,14 +86,14 @@ export function staticAnalysisSlides() {
       }}
       right={{
         stack: 'Java',
-        tool: 'ArchUnit',
+        tool: 'ArchUnit + Spring Modulith',
         points: [
-          <>Architektura jako <strong>JUnit test</strong></>,
-          <>Vrstvy <strong>api → service → repo</strong></>,
-          <>Zákazy technologií <strong>s důvodem</strong></>,
+          <>Modulith: <strong>žádné cykly</strong> mezi moduly</>,
+          <>ArchUnit: vrstvy <strong>api → service → repo</strong></>,
+          <>Např. žádné <strong>repo v api</strong></>,
         ],
       }}
-      notes="dependency-cruiser: v jednom repu přes 30 pravidel včetně čisté domény. ArchUnit: přes 3000 řádků pravidel, zákazy Cacheable, JPA, System.out, Random, field injection."
+      notes="dependency-cruiser: v jednom repu přes 30 pravidel včetně čisté domény. Spring Modulith hlídá hranice modulů a zakazuje cyklické vazby. ArchUnit: v IAM přes 6000 řádků a kolem 190 pravidel, třeba zákaz repository v api vrstvě, zákazy JPA, System.out, Random, field injection."
     />,
     <CompareSlide
       key="static-because"
@@ -137,10 +137,10 @@ export function staticAnalysisSlides() {
         points: [
           <>Explicitní <strong>allowedDependencies</strong></>,
           <>Vrstvy modulů, <strong>žádné cykly</strong></>,
-          <>Fasáda max. <strong>12 metod</strong></>,
+          <>Modul nabízí <strong>API</strong>, ne svá střeva</>,
         ],
       }}
-      notes="dependency-cruiser hlídá soubory, turbo boundaries balíčky. V Javě je každý top-level balíček modul, TIERS řadí moduly od core nahoru a seznamy výjimek smí jen ubývat."
+      notes="dependency-cruiser hlídá soubory, turbo boundaries balíčky. V Javě je každý top-level balíček modul, core nesmí záviset na modulech a závislosti modulu jsou vyjmenované. Modul ven vystavuje API, jak s ním komunikovat; ostatní moduly nesahají do jeho vnitřních tříd."
     />,
     <CompareSlide
       key="static-dead"
@@ -209,7 +209,7 @@ export function staticAnalysisSlides() {
           <>Effort <strong>Max</strong>, práh <strong>Low</strong></>,
         ],
       }}
-      caption={<>Statika doplňuje <strong>LLM security review</strong> na každý push.</>}
+      caption={<>Statiku doplňuje <strong>Codex Security</strong> v pipelině.</>}
     />,
     <CompareSlide
       key="static-ratchet"
@@ -232,7 +232,7 @@ export function staticAnalysisSlides() {
           <>Seznam smí <strong>jen ubývat</strong></>,
         ],
       }}
-      notes="Starý dluh nemusí zmizet hned, ale nový nepřibude. Baseline vyšší než na main je taky fail. V Javě například SLEEPING_TESTS nebo výjimky v ModularityArchTest. Nightly job navíc zvedá mutační floors."
+      notes="Starý dluh nemusí zmizet hned, ale nový nepřibude. Baseline vyšší než na main je taky fail. V Javě například TEST_NAMES_PENDING: test, který už je pojmenovaný správně, musí ze seznamu zmizet. Nightly job navíc zvedá mutační floors."
     />,
     <BulletSlide
       key="static-more"
@@ -257,11 +257,12 @@ export function toolMapSlide() {
         { area: 'Lint a kvalita', typescript: 'Biome', java: 'PMD' },
         { area: 'Vlastní pravidla', typescript: 'GritQL, TypeScript AST skripty', java: 'PMD XPath' },
         { area: 'Cesty a názvy', typescript: 'Biome, dependency-cruiser', java: 'ArchUnit NamingArchTest' },
-        { area: 'Vrstvy', typescript: 'dependency-cruiser', java: 'ArchUnit' },
+        { area: 'Vrstvy', typescript: 'dependency-cruiser', java: 'ArchUnit, Spring Modulith' },
         { area: 'Moduly', typescript: 'turbo boundaries', java: 'Spring Modulith' },
         { area: 'Mrtvý kód', typescript: 'knip', java: 'PMD, ArchUnit DeadCode' },
         { area: 'Duplicity', typescript: 'jscpd', java: 'jscpd --format java' },
         { area: 'Bezpečnost', typescript: 'GritQL no-unchecked-link', java: 'SpotBugs + FindSecBugs' },
+        { area: 'Sémantika', shared: 'Codex Security v pipelině, review agent ze skillu' },
         { area: 'Mutační testy', typescript: 'Stryker', java: 'pitest' },
         { area: 'Integrace a E2E', typescript: 'Playwright BDD, AI judge', java: 'Testcontainers, SQL recorder, EXPLAIN' },
         { area: 'Kontrakt API', shared: 'graphql-inspector: operace frontendu proti schématu backendu' },
