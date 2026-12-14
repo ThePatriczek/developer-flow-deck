@@ -29,9 +29,10 @@ bun run preview
 
 ## Struktura
 
-- `src/presentation.tsx`: pořadí kapitol a jejich obsah
-- `src/static-analysis.tsx`: statická analýza, problematika po problematice, TypeScript a Java vedle sebe
+- `src/presentation.tsx`: úvod, kolečko developer flow a závěr
+- `src/topics.ts`: pořadí tematických slidů a jejich obsah
+- `src/static-analysis.tsx`: statická analýza a příklady z TypeScriptu a Javy
 - `src/practice.tsx`: ukázky z reálných merge requestů
 - `src/slides.tsx`: typy slidů
-- `src/mermaid-diagram.tsx`: diagramy v brand barvách
+- `src/loop-wheel.tsx`: diagram developer flow
 - `public/evidence/`: screenshoty z reálných MR
