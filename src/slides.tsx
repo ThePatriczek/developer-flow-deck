@@ -1,5 +1,4 @@
 import { Slide } from '@revealjs/react'
-import { MermaidDiagram } from './mermaid-diagram'
 import type { CSSProperties, ReactNode } from 'react'
 
 type TitleSlideProps = {
@@ -38,131 +37,64 @@ export function BulletSlide({ title, bullets, notes }: BulletSlideProps) {
   )
 }
 
-export type Shot = {
-  label: string
-  src: string
-  alt: string
+type TopicDetails = {
+  what: string
+  purpose: string
+  why: string
+  impact: string
+  example: ReactNode
 }
 
-type EvidenceSlideProps = {
+type TopicHeading = {
   title: string
-  shots: Shot[]
-  caption: ReactNode
   notes?: string
 }
 
-export function EvidenceSlide({ title, shots, caption, notes }: EvidenceSlideProps) {
-  return (
-    <Slide className="evidence-slide" notes={notes}>
-      <h3>{title}</h3>
-      <div className="shots">
-        {shots.map((shot) => (
-          <figure className="shot" key={shot.src}>
-            <figcaption className="mark">
-              <span className="lang">{shot.label}</span>
-            </figcaption>
-            <img src={shot.src} alt={shot.alt} />
-          </figure>
-        ))}
-      </div>
-      <p className="code-caption">{caption}</p>
-    </Slide>
-  )
-}
+export type Topic = TopicHeading & (
+  | TopicDetails
+  | { typescript: TopicDetails & { tool: string }; java: TopicDetails & { tool: string } }
+)
 
-export type ToolRow =
-  | { area: string; typescript: string; java: string }
-  | { area: string; shared: string }
+const topicRows = [
+  ['what', 'Co to je'],
+  ['purpose', 'K čemu'],
+  ['why', 'Proč to máme'],
+  ['impact', 'Dopad'],
+  ['example', 'Ukázka'],
+] as const
 
-type ToolMapSlideProps = {
-  title: string
-  rows: ToolRow[]
-  notes?: string
-}
-
-export function ToolMapSlide({ title, rows, notes }: ToolMapSlideProps) {
-  return (
-    <Slide className="doc-slide" notes={notes}>
-      <h3>{title}</h3>
-      <table className="tool-map">
-        <thead>
-          <tr>
-            <th>Oblast</th>
-            <th>JS / TS</th>
-            <th>Java</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.area}>
-              <td>{row.area}</td>
-              {'shared' in row ? (
-                <td colSpan={2} className="tool-map-shared">{row.shared}</td>
-              ) : (
-                <>
-                  <td>{row.typescript}</td>
-                  <td>{row.java}</td>
-                </>
-              )}
+export function TopicSlide(topic: Topic) {
+  if ('typescript' in topic) {
+    return (
+      <Slide className="content-slide comparison-slide" notes={topic.notes}>
+        <h3>{topic.title}</h3>
+        <table className="topic-comparison" aria-label={topic.title}>
+          <thead>
+            <tr>
+              <td />
+              <th scope="col"><span>JS/TS</span>{topic.typescript.tool}</th>
+              <th scope="col"><span>Java</span>{topic.java.tool}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </Slide>
-  )
-}
+          </thead>
+          <tbody>
+            {topicRows.map(([key, label]) => (
+              <tr key={key}>
+                <th scope="row">{label}</th>
+                <td>{topic.typescript[key]}</td>
+                <td>{topic.java[key]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Slide>
+    )
+  }
 
-export type CompareSide = {
-  stack: string
-  tool: string
-  points: ReactNode[]
-}
-
-type CompareSlideProps = {
-  title: string
-  left: CompareSide
-  right: CompareSide
-  caption?: ReactNode
-  notes?: string
-}
-
-export function CompareSlide({ title, left, right, caption, notes }: CompareSlideProps) {
   return (
-    <Slide className="compare-slide" notes={notes}>
-      <h3>{title}</h3>
-      <div className="compare-columns">
-        {[left, right].map((side, column) => (
-          <div className="compare-side" key={side.stack}>
-            <p className="compare-stack">{side.stack}</p>
-            <p className="compare-tool">{side.tool}</p>
-            <ul className="bullets">
-              {side.points.map((point, position) => (
-                <li key={position} style={{ '--i': column * side.points.length + position } as CSSProperties}>
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      {caption ? <p className="code-caption">{caption}</p> : null}
-    </Slide>
-  )
-}
-
-type DiagramSlideProps = {
-  title: string
-  definition: string
-  caption?: ReactNode
-  notes?: string
-}
-
-export function DiagramSlide({ title, definition, caption, notes }: DiagramSlideProps) {
-  return (
-    <Slide className="diagram-slide" notes={notes}>
-      <h3>{title}</h3>
-      <MermaidDiagram definition={definition} />
-      {caption ? <p className="code-caption">{caption}</p> : null}
-    </Slide>
+    <BulletSlide
+      title={topic.title}
+      bullets={topicRows.map(([key, label]) => <><strong>{label}</strong> — {topic[key]}</>)}
+      notes={topic.notes}
+    />
   )
 }

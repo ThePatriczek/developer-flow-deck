@@ -82,15 +82,17 @@ type LoopWheelSlideProps = {
   title: string
   steps: WheelStep[]
   feedback: WheelFeedback[]
+  activeStep?: number
   notes?: string
 }
 
-export function LoopWheelSlide({ title, steps, feedback, notes }: LoopWheelSlideProps) {
+export function LoopWheelSlide({ title, steps, feedback, activeStep, notes }: LoopWheelSlideProps) {
   const centers = steps.map((_, index) => onEllipse(angleOf(index, steps.length)))
   const loopDone = FIRST_DELAY + steps.length * STEP_DELAY
   const orbit = `M ${RX} 0 A ${RX} ${RY} 0 1 1 ${-RX} 0 A ${RX} ${RY} 0 1 1 ${RX} 0`
+  const isOverview = activeStep === undefined
   return (
-    <Slide className="wheel-slide" notes={notes}>
+    <Slide className={isOverview ? 'wheel-slide wheel-overview' : 'wheel-slide wheel-phase'} notes={notes}>
       <h3>{title}</h3>
       <svg className="loop-wheel" viewBox="-850 -440 1700 880" role="img" aria-label={title}>
         <g className="wheel-center" style={delay(loopDone + 600)}>
@@ -98,9 +100,11 @@ export function LoopWheelSlide({ title, steps, feedback, notes }: LoopWheelSlide
             každý průchod zpřísní další
           </text>
         </g>
-        <circle className="wheel-pulse" r="9" style={delay(loopDone + 900)}>
-          <animateMotion dur="9s" repeatCount="indefinite" path={orbit} />
-        </circle>
+        {isOverview && (
+          <circle className="wheel-pulse" r="9" style={delay(loopDone + 900)}>
+            <animateMotion dur="9s" repeatCount="indefinite" path={orbit} />
+          </circle>
+        )}
         {steps.map((_, index) => {
           const next = (index + 1) % steps.length
           const points = arcPoints(
@@ -111,7 +115,7 @@ export function LoopWheelSlide({ title, steps, feedback, notes }: LoopWheelSlide
           )
           const start = FIRST_DELAY + index * STEP_DELAY + 220
           return (
-            <g key={`arc-${index}`}>
+            <g key={`arc-${index}`} className={next === activeStep ? 'wheel-incoming' : undefined}>
               <path
                 className="wheel-arc"
                 pathLength={1}
@@ -142,7 +146,7 @@ export function LoopWheelSlide({ title, steps, feedback, notes }: LoopWheelSlide
         {steps.map((step, index) => (
           <g
             key={step.name}
-            className="wheel-node"
+            className={index === activeStep ? 'wheel-node wheel-active' : 'wheel-node'}
             transform={`translate(${centers[index].x - NODE_WIDTH / 2} ${centers[index].y - NODE_HEIGHT / 2})`}
             style={delay(FIRST_DELAY + index * STEP_DELAY)}
           >
@@ -168,62 +172,6 @@ export function LoopWheelSlide({ title, steps, feedback, notes }: LoopWheelSlide
           </g>
         ))}
       </svg>
-    </Slide>
-  )
-}
-
-type PhaseSlideProps = {
-  index: number
-  title: string
-  steps: string[]
-  active: number
-  what: string
-  impact: string
-  notes?: string
-}
-
-const MINI_RADIUS = 200
-const MINI_NODE = 34
-
-export function PhaseSlide({ index, title, steps, active, what, impact, notes }: PhaseSlideProps) {
-  const at = (step: number, radius: number): Point => {
-    const angle = angleOf(step, steps.length)
-    return { x: radius * Math.cos(angle), y: radius * Math.sin(angle) }
-  }
-  return (
-    <Slide className="phase-slide" notes={notes} transition="fade">
-      <svg className="phase-wheel" viewBox="-330 -300 660 600" role="img" aria-label={`Fáze: ${steps[active]}`}>
-        <circle className="phase-ring" r={MINI_RADIUS} />
-        {steps.map((name, step) => {
-          const center = at(step, MINI_RADIUS)
-          const angle = angleOf(step, steps.length)
-          const side = Math.abs(Math.cos(angle)) < 0.3 ? 'middle' : Math.cos(angle) > 0 ? 'start' : 'end'
-          const label =
-            side === 'middle'
-              ? { x: center.x, y: center.y + Math.sign(Math.sin(angle)) * (MINI_NODE + 30) }
-              : { x: center.x + (side === 'start' ? 1 : -1) * (MINI_NODE + 14), y: center.y }
-          const isActive = active === step
-          return (
-            <g key={name} className={isActive ? 'phase-node active' : 'phase-node'}>
-              <circle cx={center.x} cy={center.y} r={MINI_NODE} />
-              <text className="phase-node-no" x={center.x} y={center.y + 8}>
-                {String(step + 1).padStart(2, '0')}
-              </text>
-              <text className="phase-node-name" x={label.x} y={label.y + 7} style={{ textAnchor: side }}>
-                {name}
-              </text>
-            </g>
-          )
-        })}
-      </svg>
-      <div className="phase-text">
-        <p className="section-index">{String(index).padStart(2, '0')}</p>
-        <h2>{title}</h2>
-        <p className="phase-label">Co to je</p>
-        <p className="phase-body">{what}</p>
-        <p className="phase-label">Dopad na loop</p>
-        <p className="phase-body">{impact}</p>
-      </div>
     </Slide>
   )
 }
