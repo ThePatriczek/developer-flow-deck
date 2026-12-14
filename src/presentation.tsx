@@ -108,39 +108,43 @@ const topics: Topic[] = [
   {
     title: 'Sémantická analýza',
     phase: 3,
-    what: 'Analýza nad typy a grafem volání: co kód opravdu dělá a kdo ho používá.',
-    impact: 'Najde, co lint nevidí: nedosažitelný kód, zbytečně tažená data, porušené hranice.',
-    claim: 'Rozumí tomu, co kód dělá, ne jen jak vypadá.',
+    what: 'Analýza, která čte záměr změny: Codex Security v pipelině a review agent ze skillu, který změně oponuje.',
+    impact: 'Najde logické a bezpečnostní chyby, které žádné pravidlo neumí popsat dopředu.',
+    claim: 'Pravidla hlídají tvar kódu, sémantika jeho smysl.',
     benefitTitle: 'K čemu je',
     benefits: [
-      <>GraphQL operace, které <strong>schéma nezná</strong></>,
-      <>Hranice mezi <strong>features a balíčky</strong></>,
-      <>Kód, který drží <strong>jen testy</strong></>,
-      <>Opravuje se <strong>mazáním</strong>, ne ignorem</>,
+      <>Chyby, které <strong>nejdou napsat jako pravidlo</strong></>,
+      <>Codex Security <strong>v pipelině</strong></>,
+      <>Review agent změně <strong>oponuje</strong></>,
+      <>Nález bez důkazu <strong>neplatí</strong></>,
+      <>Opakovaný nález → <strong>ArchUnit nebo PMD</strong></>,
     ],
+    notes:
+      'Statická analýza vidí strukturu: importy, názvy, volání. Co kód znamená, posuzuje až model. Zatím máme dvě věci: Codex Security v MR pipelině a review agenta ze skillu, který s čistým kontextem oponuje změně. Co se opakuje, převádíme zpátky do deterministického pravidla.',
     slides: () => [
       <CompareSlide
         key="semantic-compare"
-        title="Analýza nad grafem volání"
+        title="Model čte, co kód dělá"
         left={{
-          stack: 'JS / TS',
-          tool: 'TypeScript compiler API',
+          stack: 'Pipeline',
+          tool: 'Codex Security',
           points: [
-            <>Operace jen přes <strong>vygenerované typy</strong></>,
-            <>Route tree a <strong>url-state</strong> sedí</>,
-            <>Pole v dotazu, které <strong>nikdo nečte</strong></>,
+            <>Bezpečnostní review <strong>každého MR</strong></>,
+            <>Zranitelnosti <strong>v kontextu změny</strong></>,
+            <>Zatím jediná sémantika <strong>v CI</strong></>,
           ],
         }}
         right={{
-          stack: 'Java',
-          tool: 'ArchUnit DeadCode',
+          stack: 'Skill',
+          tool: 'Review agent',
           points: [
-            <>Metoda, na kterou <strong>produkce nesáhne</strong></>,
-            <>Sealed varianta, <strong>kterou nikdo nestaví</strong></>,
-            <>Fasáda, kterou <strong>nikdo nevolá</strong></>,
+            <><strong>Čistý kontext</strong>, nezná autora</>,
+            <>Tvrzení v MR <strong>vyvrací</strong></>,
+            <>Nález = řádek nebo <strong>padající test</strong></>,
           ],
         }}
-        notes="Frontend skripty (check-graphql-boundaries, check-app-route-tree, check-changed-query-reads) čtou kód přes TypeScript compiler API, Biome na vlastní skripty API nemá. knip a dependency-cruiser pracují nad stejným grafem importů. DeadCodeArchTest počítá dosažitelnost z produkčních vstupních bodů, test nepočítá jako použití."
+        caption={<>Co model najde dvakrát, dostane <strong>pravidlo</strong>.</>}
+        notes="Codex Security běží v MR pipelině a dívá se na změnu jako útočník. Review agent je definovaný skillem: nejdřív si postaví model z issue a diffu, pak hledá, kde změna neplatí. Detail formátu nálezů je v kapitole Oponentura."
       />,
     ],
   },
@@ -321,19 +325,19 @@ const topics: Topic[] = [
   {
     title: 'Gates',
     phase: 7,
-    what: 'Pre-commit, pre-push a security review, které musí projít před merge.',
+    what: 'Pre-commit, pre-push a Codex Security, které musí projít před merge.',
     impact: 'Do main se dostane jen to, co prošlo celým loopem. Obejít to nejde.',
     claim: 'Gate se opraví, neobchází.',
     benefitTitle: 'K čemu jsou',
     benefits: [
       <>Pre-commit: <strong>formát, Biome, lint instrukcí</strong></>,
       <>Pre-push: testy, mutace, <strong>PMD, gates paralelně</strong></>,
-      <>Security review <strong>na každý push</strong></>,
+      <>Codex Security <strong>v pipelině</strong></>,
       <>Merge jen se <strong>zeleným headem</strong></>,
       <><strong>--no-verify</strong> neexistuje</>,
     ],
     notes:
-      'Push gates: backend compile + PMD, pak unit, IT a pitest paralelně, vedle frontend prebuild + Stryker, shell a hook testy. Merge až po security review a s vyřešenými vlákny. Cizí zelená pipeline není důkaz.',
+      'Push gates: backend compile + PMD, pak unit, IT a pitest paralelně, vedle frontend prebuild + Stryker, shell a hook testy. Merge až po Codex Security a s vyřešenými vlákny. Cizí zelená pipeline není důkaz.',
   },
 ]
 
@@ -341,10 +345,10 @@ const loopSteps = [
   { name: 'Zadání', tools: ['diskuse a parafráze', 'issue review loop', 'šablona issue'] },
   { name: 'Pravidla', tools: ['CLAUDE.md = AGENTS.md', 'skilly, path rules', 'check-rules'] },
   { name: 'Kód', tools: ['hook po každé editaci', 'Biome, GritQL, PMD', 'shellcheck, hadolint'] },
-  { name: 'Analýza', tools: ['depcruise, knip, jscpd', 'ArchUnit, Modulith', 'SpotBugs, EXPLAIN'] },
+  { name: 'Analýza', tools: ['depcruise, knip, jscpd', 'ArchUnit, Modulith', 'SpotBugs, Codex Security'] },
   { name: 'Testy', tools: ['Stryker, pitest', 'Testcontainers IT', 'Playwright BDD, judge'] },
   { name: 'Evidence', tools: ['ui-scan, kontrast', 'screenshoty, video', 'performance trace'] },
-  { name: 'Oponentura', tools: ['MR review loop', 'security review', 'guard za nález'] },
+  { name: 'Oponentura', tools: ['review agent', 'Codex Security', 'guard za nález'] },
   { name: 'Merge', tools: ['pre-commit, pre-push', 'push gates', 'šablona MR'] },
 ]
 
