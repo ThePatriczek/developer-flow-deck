@@ -3,18 +3,28 @@ import type { Topic } from './slides'
 export const staticAnalysisTopics: Topic[] = [
   {
     title: 'Statická analýza',
+    audienceQuestions: [
+      'Co u vás kontroluje statická analýza?',
+      'Kterou věc už díky automatické kontrole v review řešit nemusíte?',
+      'Které pravidlo z architektonické dokumentace by dnes šlo porušit a přesto dostat zelené CI?',
+    ],
     what: 'Kontrola zdrojového kódu nebo bytekódu bez spuštění aplikace.',
     purpose: 'Hlídá kvalitu, architekturu, kontrakty a použití kódu.',
     why: 'Opakovatelné kontroly patří do buildu a dávají všem stejnou zpětnou vazbu.',
-    impact: 'Porušení pravidla se vrátí při editaci nebo před mergem.',
+    impact: 'Na chybu upozorní editor nebo kontrola před mergem.',
     example: 'ArchUnit zastaví build, když controller sáhne přímo na repository.',
   },
   {
     title: 'Kvalita a čitelnost kódu',
+    audienceQuestions: [
+      'Kdo používá Biome nebo PMD? Co máte u vás?',
+      'Jak jste se v týmu domluvili na pravidlech pro složitost kódu?',
+      'Pokud vám linter hlídá hlavně formát, kdo u vás zastaví kód, který už je příliš složitý na bezpečnou úpravu?',
+    ],
     typescript: {
       tool: 'Biome',
       what: 'Linter a formátovač pro JavaScript a TypeScript.',
-      purpose: 'Vynucuje formát, typové zásady a povolené importy.',
+      purpose: 'Sjednocuje formát a hlídá zakázané typy a importy.',
       why: 'Stejné chyby chceme zachytit na všech pracovních kopiích.',
       impact: 'Agent dostane nález po editaci a kontrola běží i před commitem.',
       example: 'Biome označí explicitní any a u zakázaného importu může nabídnout náhradu.',
@@ -30,6 +40,11 @@ export const staticAnalysisTopics: Topic[] = [
   },
   {
     title: 'Projektová pravidla v kódu',
+    audienceQuestions: [
+      'Máte v projektu vlastní pravidla pro lint?',
+      'Jaký projektový zvyk se vám už podařilo přepsat na automatické pravidlo?',
+      'Jak u vás postupuje reviewer, když umí chybu popsat přesným pravidlem, ale stávající lint ji nezná?',
+    ],
     typescript: {
       tool: 'GritQL',
       what: 'Jazyk pro hledání vzorů ve zdrojovém kódu.',
@@ -40,21 +55,26 @@ export const staticAnalysisTopics: Topic[] = [
     },
     java: {
       tool: 'PMD XPath',
-      what: 'Dotazy nad stromem syntaxe vystaveným analyzátorem PMD.',
-      purpose: 'Kontrolují tvary Java kódu podle požadavků projektu.',
-      why: 'Místní pravidlo můžeme přidat přímo do existujícího PMD gate.',
+      what: 'XPath dotazy, které PMD spouští nad syntaktickým stromem kódu.',
+      purpose: 'Hledají v Javě konstrukce, které projekt zakazuje.',
+      why: 'Projektové pravidlo můžeme přidat ke kontrolám, které už PMD spouští.',
       impact: 'Opakovaný nález má vlastní automatickou kontrolu a hlášku.',
       example: 'XPath vyhledá zakázanou konstrukci a test s ukázkovým kódem ověří pravidlo.',
     },
   },
   {
     title: 'Předvídatelné názvy a umístění souborů',
+    audienceQuestions: [
+      'Jak u vás hlídáte názvy souborů a tříd?',
+      'Co u vás názvy souborů a tříd prozrazují o jejich roli?',
+      'Když cizí balíček sáhne hlubokým importem do privátní složky, pozná to build, nebo až člověk při refactoringu?',
+    ],
     typescript: {
       tool: 'Biome',
       what: 'Pravidla pro názvy souborů v JS/TS.',
       purpose: 'Drží názvy konzistentní napříč balíčky.',
       why: 'Podle názvu lze soubor najít bez znalosti autora.',
-      impact: 'Chybný název se zobrazí jako nález lintu.',
+      impact: 'Biome vypíše soubor, který porušuje pravidlo pro názvy.',
       example: 'Soubor s komponentou dodrží kebab-case.',
     },
     java: {
@@ -62,34 +82,20 @@ export const staticAnalysisTopics: Topic[] = [
       what: 'Architektonický test názvů Java tříd.',
       purpose: 'Sjednocuje názvy vrstev a jejich testů.',
       why: 'Název má prozradit roli třídy a usnadnit hledání testu.',
-      impact: 'Chybný název zastaví architektonický test.',
+      impact: 'Architektonický test selže, když název neodpovídá pravidlu.',
       example: 'Test třídy Foo dostane název FooTest nebo FooIT.',
     },
   },
   {
-    title: 'Zakázané závislosti mezi vrstvami',
-    typescript: {
-      tool: 'dependency-cruiser',
-      what: 'Analyzátor grafu importů mezi soubory.',
-      purpose: 'Hlídá hranice vrstev, zakázané importy a cykly.',
-      why: 'Doména má jít měnit samostatně bez vazby na UI a HTTP.',
-      impact: 'Porušení konfigurace se projeví v prebildu s cestou importu.',
-      example: 'Import UI knihovny z domény spadne a komentář pravidla vysvětlí požadovaný směr.',
-    },
-    java: {
-      tool: 'ArchUnit',
-      what: 'Knihovna pro testy architektonických pravidel nad Java třídami.',
-      purpose: 'Ověřuje závislosti, role tříd, názvy a zákazy technologií.',
-      why: 'Architektonická pravidla mají být stejně ověřitelná jako chování aplikace.',
-      impact: 'Zakázaný přístup shodí test a hláška vysvětlí správnou cestu.',
-      example: 'Test odmítne přímou závislost API vrstvy na repository.',
-    },
-  },
-  {
     title: 'Hranice modulů a balíčků',
+    audienceQuestions: [
+      'Máte automatické kontroly hranic mezi moduly?',
+      'Jak u vás tým pozná, co patří do veřejného API modulu?',
+      'Když monorepo pustí import z interní části vedlejšího modulu, může jeho tým příště vůbec bezpečně změnit implementaci?',
+    ],
     typescript: {
       tool: 'Turborepo',
-      what: 'Pravidla workspace závislostí nad tagy balíčků.',
+      what: 'Turborepo kontroluje závislosti podle tagů workspace balíčků.',
       purpose: 'Určují, které typy balíčků na sobě smějí záviset.',
       why: 'Aplikace má používat veřejné balíčky místo interního kódu druhé aplikace.',
       impact: 'Nesprávný směr závislosti jde zachytit dřív, než se rozšíří.',
@@ -100,24 +106,53 @@ export const staticAnalysisTopics: Topic[] = [
       what: 'Knihovna pro popis a ověření modulů ve Spring aplikaci.',
       purpose: 'Hlídá veřejné rozhraní, povolené vazby a cykly.',
       why: 'Vnitřní implementace má jít změnit bez zásahu do sousedních modulů.',
-      impact: 'Závislost do interních tříd nebo cyklus spadne při ověření.',
-      example: 'allowedDependencies vyjmenuje, na kterých modulech daný modul může záviset.',
+      impact: 'Kontrola selže při cyklu nebo při závislosti na interní třídě jiného modulu.',
+      example: 'V allowedDependencies vyjmenujeme moduly, které smí modul používat.',
+    },
+  },
+  {
+    title: 'Zakázané závislosti mezi vrstvami',
+    audienceQuestions: [
+      'Používáte něco na hlídání závislostí mezi vrstvami?',
+      'Kterou vrstvu je u vás nejtěžší udržet nezávislou a proč?',
+      'Pokud může API obejít servisní vrstvu a sáhnout rovnou do databáze, co u vás drží doménová pravidla pohromadě?',
+    ],
+    typescript: {
+      tool: 'dependency-cruiser',
+      what: 'Analyzátor grafu importů mezi soubory.',
+      purpose: 'Hlídá hranice vrstev, zakázané importy a cykly.',
+      why: 'Doména má jít měnit samostatně bez vazby na UI a HTTP.',
+      impact: 'Při prebildu nástroj vypíše cestu, která porušila pravidlo.',
+      example: 'Nástroj odmítne import UI knihovny z domény a vypíše, které vazby pravidlo dovoluje.',
+    },
+    java: {
+      tool: 'ArchUnit',
+      what: 'Knihovna, která testuje pravidla architektury nad třídami v Javě.',
+      purpose: 'Ověřuje závislosti, role tříd, názvy a zákazy technologií.',
+      why: 'Architektonická pravidla mají být stejně ověřitelná jako chování aplikace.',
+      impact: 'Zakázaný přístup shodí test a hláška vysvětlí správnou cestu.',
+      example: 'Test odmítne přímou závislost API vrstvy na repository.',
     },
   },
   {
     title: 'Mrtvý kód',
+    audienceQuestions: [
+      'Čím u vás hledáte mrtvý kód?',
+      'Jak u vás rozlišujete nepoužitý kód od kódu volaného nepřímo?',
+      'Když poslední produkční volání zmizí, ale test pořád metodu používá, označí ji vaše kontrola ještě za živou?',
+    ],
     typescript: {
       tool: 'Knip',
       what: 'Nástroj pro hledání nepoužitých souborů, exportů a závislostí.',
       purpose: 'Ukazuje, co není dosažitelné z nastavených vstupních bodů.',
-      why: 'Mrtvý kód zvyšuje náklady na refactoring a komplikuje orientaci.',
-      impact: 'Nález pojmenuje kandidáta na smazání i jeho umístění.',
-      example: 'Knip v konkrétním workspace nahlásí export bez odběratele.',
+      why: 'Při úpravách pak čteme a měníme i kód, který produkce nepoužívá.',
+      impact: 'Report ukáže soubor a konkrétní export, který můžeme prověřit před smazáním.',
+      example: 'Knip v balíčku nahlásí export, který nikdo neimportuje.',
     },
     java: {
       tool: 'ArchUnit DeadCode',
       what: 'Pravidla ArchUnit nad voláními a odkazy mezi Java třídami.',
-      purpose: 'Hledají členy, které nemají použití v produkčním kódu.',
+      purpose: 'Hledají členy tříd, které produkční kód nepoužívá.',
       why: 'Dřívější scénář může zmizet, zatímco jeho pomocný kód zůstane.',
       impact: 'Nález pomůže rozhodnout, co je možné odstranit.',
       example: 'Metoda volaná jen z testu neprojde pravidlem produkčního použití.',
@@ -125,12 +160,17 @@ export const staticAnalysisTopics: Topic[] = [
   },
   {
     title: 'Duplicitní kód',
+    audienceQuestions: [
+      'Kontrolujete někde automaticky duplicity v kódu?',
+      'Jak u vás rozhodujete, jestli podobné bloky sjednotit?',
+      'Když se důležité pravidlo zkopíruje do dalšího balíčku, jak poznáte, že příští oprava proběhla i ve všech kopiích?',
+    ],
     typescript: {
       tool: 'jscpd',
-      what: 'Detektor klonů nad tokeny JS/TS.',
+      what: 'Nástroj, který porovnává bloky JS/TS podle tokenů.',
       purpose: 'Hledá kopie produkční logiky mezi soubory.',
       why: 'Oprava stejné logiky by se musela opakovat.',
-      impact: 'Nové klony lze blokovat proti uloženému výchozímu stavu.',
+      impact: 'CI může odmítnout kopie, které v uloženém výchozím stavu ještě nebyly.',
       example: 'Report vypíše dvě umístění stejného bloku.',
     },
     java: {
@@ -144,6 +184,11 @@ export const staticAnalysisTopics: Topic[] = [
   },
   {
     title: 'Známé bezpečnostní chyby',
+    audienceQuestions: [
+      'Používáte statický bezpečnostní skener? Jaký?',
+      'Které bezpečnostní nálezy vám ten nástroj přináší nejčastěji?',
+      'Který opakovaný bezpečnostní nález by u vás prošel podruhé jen proto, že ho tentokrát nikdo při review nehledal?',
+    ],
     typescript: {
       tool: 'GritQL',
       what: 'Pravidla pro rizikové vzory ve zdrojovém kódu.',
@@ -163,16 +208,21 @@ export const staticAnalysisTopics: Topic[] = [
   },
   {
     title: 'Technický dluh se nesmí zvyšovat',
+    audienceQuestions: [
+      'Kdo z vás používá baseline pro existující nálezy?',
+      'Jak se u vás rozhoduje, co ze starého dluhu opravit jako první?',
+      'Kdyby někdo v jednom MR přidal nový nález a zároveň zvedl povolený limit, zastaví to vaše CI?',
+    ],
     typescript: {
       tool: 'Baseline JSON',
       what: 'Uložený výchozí stav nálezů ve frontendu.',
-      purpose: 'Umožní zavést kontrolu i nad existujícím dluhem.',
+      purpose: 'Kontrolu můžeme zapnout i v projektu se staršími nálezy.',
       why: 'Oprava celého dluhu by odložila zavedení gate.',
       impact: 'Nové nálezy proti hlavní větvi kontrolu shodí.',
       example: 'Po odstranění starého klonu se sníží povolený počet.',
     },
     java: {
-      tool: 'ArchUnit · seznam výjimek',
+      tool: 'Seznam výjimek v ArchUnit',
       what: 'Výslovný seznam dočasných výjimek v testu.',
       purpose: 'Odděluje již evidované případy od nových porušení.',
       why: 'Stávající výjimky můžeme odstraňovat po jednotlivých krocích.',
@@ -182,8 +232,13 @@ export const staticAnalysisTopics: Topic[] = [
   },
   {
     title: 'Kompatibilita kontraktu mezi frontendem a backendem',
+    audienceQuestions: [
+      'Jak u vás hlídáte kompatibilitu frontendu s API?',
+      'Kdo se u vás dozví jako první, že změna schématu ovlivní klienta?',
+      'Když backendové CI vůbec nezná dotazy klienta, kdo ověří kompatibilitu při odebrání pole ze schématu?',
+    ],
     typescript: {
-      tool: 'GraphQL Inspector · operace',
+      tool: 'GraphQL Inspector (operace)',
       what: 'Validace frontendových dotazů proti schématu.',
       purpose: 'Ověřuje, že aplikace žádá dostupná pole a posílá správné typy.',
       why: 'Frontend a backend se mohou měnit ve dvou samostatných MR.',
@@ -191,16 +246,21 @@ export const staticAnalysisTopics: Topic[] = [
       example: 'Dotaz na odstraněné pole skončí validační chybou.',
     },
     java: {
-      tool: 'GraphQL Inspector · schéma',
+      tool: 'GraphQL Inspector (schéma)',
       what: 'Porovnání schématu z Java backendu s hlavní větví.',
       purpose: 'Ukazuje změny kontraktu, které mohou rozbít klienta.',
-      why: 'Platný nový backend může přestat podporovat existující dotazy.',
+      why: 'Backend může projít vlastními testy a přitom přestat podporovat stávající dotaz.',
       impact: 'Změna kontraktu je viditelná už při review.',
       example: 'Diff schématu označí odstranění dosud dostupného pole.',
     },
   },
   {
     title: 'Konzistentní verze závislostí',
+    audienceQuestions: [
+      'Jak u vás držíte stejné verze závislostí napříč moduly?',
+      'Kde máte společnou verzi závislosti zapsanou?',
+      'Když se dva moduly v monorepu rozejdou ve verzi stejné knihovny, kdo to zjistí dřív než uživatel?',
+    ],
     typescript: {
       tool: 'Syncpack',
       what: 'Nástroj pro kontrolu verzí závislostí v manifestu workspace balíčků.',
@@ -211,27 +271,37 @@ export const staticAnalysisTopics: Topic[] = [
     },
     java: {
       tool: 'Maven dependencyManagement',
-      what: 'Centrální správa verzí pro Java moduly v Maven projektu.',
+      what: 'Společné verze pro moduly v Maven projektu.',
       purpose: 'Umožňuje sdílet stejnou zvolenou verzi v podřízených modulech.',
-      why: 'Jednotlivé moduly nemají držet samostatné kopie téhož rozhodnutí.',
+      why: 'Když verzi uvádíme na jednom místě, nemusíme ji měnit v každém modulu zvlášť.',
       impact: 'Změna řízené verze se promítne do všech modulů, které ji přebírají.',
-      example: 'Sdílená verze se deklaruje v parent POM, modul ji převezme.',
+      example: 'Verzi zapíšeme do nadřazeného POM a modul ji převezme.',
     },
   },
   {
-    title: 'Renovate · aktualizace závislostí',
+    title: 'Aktualizace závislostí pomocí Renovate',
+    audienceQuestions: [
+      'Kdo používá Renovate nebo podobného bota?',
+      'Které aktualizace slučujete po kontrolách a které vždy prohlédne člověk?',
+      'Když u vás hromada aktualizací půl roku čeká, co přesně brání jejich mergi a kdo to může změnit?',
+    ],
     what: 'Bot, který sleduje nové verze knihoven a dalších závislostí.',
     purpose: 'Připravuje změny verzí v samostatných PR.',
-    why: 'Aktualizace potřebujeme dělat průběžně a dohledatelně.',
-    impact: 'Nová verze projde kontrolami nad vlastním diffem.',
+    why: 'Po čase chceme dohledat, kdy se která knihovna změnila.',
+    impact: 'CI ověří novou verzi v jejím vlastním PR.',
     example: 'Renovate otevře PR s aktualizací balíčku a změnou lockfile.',
   },
   {
-    title: 'Texty · detect-slop',
+    title: 'Kontrola textů pomocí detect-slop',
+    audienceQuestions: [
+      'Kontrolujete automaticky i texty v aplikaci?',
+      'Co u vás kontroluje nástroj a co ještě čte člověk?',
+      'Když agent přidá uživatelský text mimo obvyklé místo, máte způsob, jak zjistit, že obešel jazykové kontroly?',
+    ],
     what: 'Kontrola zakázaných vzorů v uživatelských textech a dokumentaci.',
     purpose: 'Odhaluje nechtěné formulace a znaky podle pravidel projektu.',
     why: 'Stejné problémy s textem se opakovaly v review.',
     impact: 'Autor dostane konkrétní řádek k přečtení a opravě.',
-    example: 'Nález označí zakázanou formulaci. Skill s příklady pomůže větu přepsat.',
+    example: 'detect-slop ukáže řádek se zakázaným obratem. Ve skillu najdeme příklad, jak větu přepsat.',
   },
 ]

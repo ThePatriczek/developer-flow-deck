@@ -1,5 +1,6 @@
 import { Slide } from '@revealjs/react'
 import type { CSSProperties } from 'react'
+import { SpeakerNotes } from './slides'
 
 type Point = { x: number; y: number }
 
@@ -83,7 +84,7 @@ type LoopWheelSlideProps = {
   steps: WheelStep[]
   feedback: WheelFeedback[]
   activeStep?: number
-  notes?: string
+  notes?: readonly string[]
 }
 
 export function LoopWheelSlide({ title, steps, feedback, activeStep, notes }: LoopWheelSlideProps) {
@@ -92,86 +93,89 @@ export function LoopWheelSlide({ title, steps, feedback, activeStep, notes }: Lo
   const orbit = `M ${RX} 0 A ${RX} ${RY} 0 1 1 ${-RX} 0 A ${RX} ${RY} 0 1 1 ${RX} 0`
   const isOverview = activeStep === undefined
   return (
-    <Slide className={isOverview ? 'wheel-slide wheel-overview' : 'wheel-slide wheel-phase'} notes={notes}>
-      <h3>{title}</h3>
-      <svg className="loop-wheel" viewBox="-850 -440 1700 880" role="img" aria-label={title}>
-        <g className="wheel-center" style={delay(loopDone + 600)}>
-          <text className="wheel-center-title" x="0" y="40">
-            každý průchod zpřísní další
-          </text>
-        </g>
-        {isOverview && (
-          <circle className="wheel-pulse" r="9" style={delay(loopDone + 900)}>
-            <animateMotion dur="9s" repeatCount="indefinite" path={orbit} />
-          </circle>
-        )}
-        {steps.map((_, index) => {
-          const next = (index + 1) % steps.length
-          const points = arcPoints(
-            angleOf(index, steps.length),
-            angleOf(index + 1, steps.length),
-            centers[index],
-            centers[next],
-          )
-          const start = FIRST_DELAY + index * STEP_DELAY + 220
-          return (
-            <g key={`arc-${index}`} className={next === activeStep ? 'wheel-incoming' : undefined}>
-              <path
-                className="wheel-arc"
-                pathLength={1}
-                d={`M ${points.map((point) => `${point.x} ${point.y}`).join(' L ')}`}
-                style={delay(start)}
-              />
-              <polygon
-                className="wheel-head"
-                points={arrowHead(points[points.length - 1], points[points.length - 3])}
-                style={delay(start + 320)}
-              />
-            </g>
-          )
-        })}
-        {feedback.map((loop, index) => {
-          const curve = feedbackCurve(centers[loop.from], centers[loop.to])
-          const start = loopDone + 200 + index * 500
-          return (
-            <g key={`feedback-${loop.label}`} className="wheel-feedback" style={delay(start)}>
-              <path className="wheel-feedback-path" d={curve.path} />
-              <polygon className="wheel-feedback-head" points={curve.head} />
-              <text className="wheel-feedback-label" x={curve.middle.x + loop.labelOffset.x} y={curve.middle.y + loop.labelOffset.y}>
-                {loop.label}
-              </text>
-            </g>
-          )
-        })}
-        {steps.map((step, index) => (
-          <g
-            key={step.name}
-            className={index === activeStep ? 'wheel-node wheel-active' : 'wheel-node'}
-            transform={`translate(${centers[index].x - NODE_WIDTH / 2} ${centers[index].y - NODE_HEIGHT / 2})`}
-            style={delay(FIRST_DELAY + index * STEP_DELAY)}
-          >
-            <rect width={NODE_WIDTH} height={NODE_HEIGHT} />
-            <text className="wheel-node-no" x="20" y="34">
-              {String(index + 1).padStart(2, '0')}
+    <Slide className={isOverview ? 'wheel-slide wheel-overview' : 'wheel-slide wheel-phase'}>
+      <div className="slide-layout">
+        <h3>{title}</h3>
+        <svg className="loop-wheel" viewBox="-850 -440 1700 880" role="img" aria-label={title}>
+          <g className="wheel-center" style={delay(loopDone + 600)}>
+            <text className="wheel-center-title" x="0" y="40">
+              každý průchod zpřísní další
             </text>
-            <text className="wheel-node-name" x="62" y="38">
-              {step.name}
-            </text>
-            {step.tools.map((tool, line) => (
-              <g
-                key={tool}
-                className="wheel-tool"
-                style={delay(FIRST_DELAY + index * STEP_DELAY + 160 + line * TOOL_DELAY)}
-              >
-                <rect className="wheel-tool-mark" x="22" y={68 + line * 30} width="8" height="8" />
-                <text className="wheel-node-what" x="40" y={77 + line * 30}>
-                  {tool}
+          </g>
+          {isOverview && (
+            <circle className="wheel-pulse" r="9" style={delay(loopDone + 900)}>
+              <animateMotion dur="9s" repeatCount="indefinite" path={orbit} />
+            </circle>
+          )}
+          {steps.map((_, index) => {
+            const next = (index + 1) % steps.length
+            const points = arcPoints(
+              angleOf(index, steps.length),
+              angleOf(index + 1, steps.length),
+              centers[index],
+              centers[next],
+            )
+            const start = FIRST_DELAY + index * STEP_DELAY + 220
+            return (
+              <g key={`arc-${index}`} className={next === activeStep ? 'wheel-incoming' : undefined}>
+                <path
+                  className="wheel-arc"
+                  pathLength={1}
+                  d={`M ${points.map((point) => `${point.x} ${point.y}`).join(' L ')}`}
+                  style={delay(start)}
+                />
+                <polygon
+                  className="wheel-head"
+                  points={arrowHead(points[points.length - 1], points[points.length - 3])}
+                  style={delay(start + 320)}
+                />
+              </g>
+            )
+          })}
+          {feedback.map((loop, index) => {
+            const curve = feedbackCurve(centers[loop.from], centers[loop.to])
+            const start = loopDone + 200 + index * 500
+            return (
+              <g key={`feedback-${loop.label}`} className="wheel-feedback" style={delay(start)}>
+                <path className="wheel-feedback-path" d={curve.path} />
+                <polygon className="wheel-feedback-head" points={curve.head} />
+                <text className="wheel-feedback-label" x={curve.middle.x + loop.labelOffset.x} y={curve.middle.y + loop.labelOffset.y}>
+                  {loop.label}
                 </text>
               </g>
-            ))}
-          </g>
-        ))}
-      </svg>
+            )
+          })}
+          {steps.map((step, index) => (
+            <g
+              key={step.name}
+              className={index === activeStep ? 'wheel-node wheel-active' : 'wheel-node'}
+              transform={`translate(${centers[index].x - NODE_WIDTH / 2} ${centers[index].y - NODE_HEIGHT / 2})`}
+              style={delay(FIRST_DELAY + index * STEP_DELAY)}
+            >
+              <rect width={NODE_WIDTH} height={NODE_HEIGHT} />
+              <text className="wheel-node-no" x="20" y="34">
+                {String(index + 1).padStart(2, '0')}
+              </text>
+              <text className="wheel-node-name" x="62" y="38">
+                {step.name}
+              </text>
+              {step.tools.map((tool, line) => (
+                <g
+                  key={tool}
+                  className="wheel-tool"
+                  style={delay(FIRST_DELAY + index * STEP_DELAY + 160 + line * TOOL_DELAY)}
+                >
+                  <rect className="wheel-tool-mark" x="22" y={68 + line * 30} width="8" height="8" />
+                  <text className="wheel-node-what" x="40" y={77 + line * 30}>
+                    {tool}
+                  </text>
+                </g>
+              ))}
+            </g>
+          ))}
+        </svg>
+      </div>
+      <SpeakerNotes items={notes} />
     </Slide>
   )
 }
